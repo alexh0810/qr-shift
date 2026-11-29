@@ -115,3 +115,10 @@ Each entry: context, options considered, decision, consequences.
 - **Options:** latest correction only; all corrections per timelog; a separate history endpoint. CSV: new column first, last, or a per-edit text column.
 - **Decision:** the existing reports snapshot returns all correction rows of the store (it already returns the store's whole timelog history), and the web lists every edit of a shift in an Edited badge. The CSV gains an `Edited` column at the end (`Yes` or empty), after `Location`.
 - **Consequences:** one request, no pagination; fine for demo-scale stores (`shortcut: whole-store history per load, add a date range to the snapshot if a store exceeds a few thousand timelogs`). Appending keeps older consumers that read columns by position working.
+
+## D17. Store timezone decides which local date a timestamp belongs to
+
+- **Context:** Pay periods are calendar-date ranges, but timelogs are instants. The server (UTC) and a manager's browser can disagree on the date of a late-evening shift.
+- **Options:** the viewer's browser timezone; UTC; one IANA timezone per store.
+- **Decision:** `stores.timezone` (IANA name, default `UTC`). The browser's timezone is sent when a store or demo store is created; owners can change it with `PUT /api/admin/stores/:storeId/timezone`. Names are validated with `Intl.DateTimeFormat` (`isValidTimeZone`, at most 64 characters) and `localDate(instant, timeZone)` gives the `YYYY-MM-DD` date.
+- **Consequences:** a shift belongs to the same pay-period date for every viewer. All period checks compare the local date (`YYYY-MM-DD`) of a timestamp in the store zone, which avoids DST and offset math and needs no library. Existing stores get `UTC` rather than a backfilled guess, because a migration would hardcode one user's locale; the owner fixes it in `/admin`. Changing the zone later does not rewrite closed periods, which store dates.

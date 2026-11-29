@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Db } from "../db/client.js";
+import { stores } from "../db/schema.js";
 import { buildTestApp, seededDb, sessionFor } from "../test-support.js";
 
 const ownerCookie = () => sessionFor("alice@example.com");
@@ -170,4 +171,21 @@ test("demo store creation makes the caller its owner", async () => {
   assert.equal("pin" in body, false);
   const mine = (await app.inject({ method: "GET", url: "/api/admin/stores", cookies: dave })).json();
   assert.equal(mine.stores.length, 1);
+});
+
+test("store creation stores the browser timezone and defaults to UTC", async () => {
+  const db = await seededDb();
+  const app = buildTestApp(db);
+  const create = (payload: object) =>
+    app.inject({ method: "POST", url: "/api/admin/stores", cookies: sessionFor("dana@example.com"), payload });
+  const helsinki = await create({ storeName: "North", employeeNames: ["Ana"], timezone: "Europe/Helsinki" });
+  const plain = await create({ storeName: "South", employeeNames: ["Ben"] });
+  const bad = await create({ storeName: "West", employeeNames: ["Cy"], timezone: "Mars/Base" });
+  assert.deepEqual([bad.statusCode, bad.json().error], [400, "invalid_timezone"]);
+  const demo = await app.inject({ method: "POST", url: "/api/admin/demo-store", cookies: sessionFor("dana@example.com"), payload: { timezone: "Europe/Helsinki" } });
+  const zones = await db.select({ id: stores.id, timezone: stores.timezone }).from(stores);
+  const zoneOf = (id: string) => zones.find((row) => row.id === id)!.timezone;
+  assert.equal(zoneOf(helsinki.json().storeId), "Europe/Helsinki");
+  assert.equal(zoneOf(plain.json().storeId), "UTC");
+  assert.equal(zoneOf(demo.json().storeId), "Europe/Helsinki");
 });

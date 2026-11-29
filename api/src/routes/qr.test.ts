@@ -162,3 +162,15 @@ test("reset and reissue on a printed store are rejected", async () => {
     assert.equal(response.json().error, "not_display_mode");
   }
 });
+
+test("owner sets the store timezone; managers and bad zones are rejected", async () => {
+  const app = buildTestApp(await seededDb());
+  const put = (timezone: unknown, who = ALICE) => call(app, "PUT", "/api/admin/stores/store-1/timezone", { timezone }, who);
+  const ok = await put("Europe/Helsinki");
+  assert.deepEqual([ok.statusCode, ok.json().timezone], [200, "Europe/Helsinki"]);
+  const bad = await put("Mars/Base");
+  assert.deepEqual([bad.statusCode, bad.json().error], [400, "invalid_timezone"]);
+  assert.equal((await put("UTC", BOB)).statusCode, 403);
+  const settings = await call(app, "GET", "/api/admin/stores/store-1/qr-settings");
+  assert.equal(settings.json().timezone, "Europe/Helsinki");
+});

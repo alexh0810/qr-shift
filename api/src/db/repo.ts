@@ -41,13 +41,14 @@ export function toQrSettings(store: Store) {
     lng: store.lng,
     radius_m: store.radius_m,
     display_key: store.qr_mode === "display" ? store.display_key : null,
+    timezone: store.timezone,
   };
 }
 
 export async function updateStoreQr(
   db: Db,
   storeId: string,
-  patch: Partial<{ [K in "qr_mode" | "qr_secret" | "display_key" | "lat" | "lng" | "radius_m"]: Store[K] | SQL }>,
+  patch: Partial<{ [K in "qr_mode" | "qr_secret" | "display_key" | "lat" | "lng" | "radius_m" | "timezone"]: Store[K] | SQL }>,
 ) {
   const [row] = await db.update(stores).set(patch).where(eq(stores.id, storeId)).returning();
   return row;
@@ -130,7 +131,7 @@ export async function getReportsSnapshot(db: Db, qrToken: string) {
     getStoreTimelogs(db, store.id),
     getStoreCorrections(db, store.id),
   ]);
-  return { store: toPublicStore(store), employees: storeEmployees, timelogs: storeTimelogs, corrections: storeCorrections };
+  return { store: { ...toPublicStore(store), timezone: store.timezone }, employees: storeEmployees, timelogs: storeTimelogs, corrections: storeCorrections };
 }
 
 function normalizeEmployeeName(value: string) {
@@ -277,14 +278,14 @@ export async function saveReportCorrection(
   });
 }
 
-export async function createStoreAndEmployees(db: Db, storeName: string, ownerEmail: string, employeeNames: string[]) {
+export async function createStoreAndEmployees(db: Db, storeName: string, ownerEmail: string, employeeNames: string[], timezone = "UTC") {
   const storeId = nanoid();
   const qrToken = nanoid(16);
   const createdAt = new Date();
   const names = employeeNames.map((name) => name.trim()).filter(Boolean);
 
   await db.transaction(async (tx) => {
-    await tx.insert(stores).values({ id: storeId, name: storeName.trim(), qr_token: qrToken, created_at: createdAt });
+    await tx.insert(stores).values({ id: storeId, name: storeName.trim(), qr_token: qrToken, created_at: createdAt, timezone });
     await tx.insert(storeMembers).values({ store_id: storeId, email: normalizeEmail(ownerEmail), role: "owner" });
     if (names.length > 0) {
       await tx.insert(employees).values(
@@ -296,7 +297,7 @@ export async function createStoreAndEmployees(db: Db, storeName: string, ownerEm
   return { storeId, storeName: storeName.trim(), qrToken };
 }
 
-export async function createDemoStoreWithTimelogs(db: Db, ownerEmail: string) {
+export async function createDemoStoreWithTimelogs(db: Db, ownerEmail: string, timezone = "UTC") {
   const seed = buildDemoStoreSeed();
   const storeId = nanoid();
   const qrToken = nanoid(16);
@@ -304,7 +305,7 @@ export async function createDemoStoreWithTimelogs(db: Db, ownerEmail: string) {
   const employeeIdByName = new Map(seed.employeeNames.map((name) => [name, nanoid()]));
 
   await db.transaction(async (tx) => {
-    await tx.insert(stores).values({ id: storeId, name: seed.storeName, qr_token: qrToken, created_at: createdAt });
+    await tx.insert(stores).values({ id: storeId, name: seed.storeName, qr_token: qrToken, created_at: createdAt, timezone });
     await tx.insert(storeMembers).values({ store_id: storeId, email: normalizeEmail(ownerEmail), role: "owner" });
     await tx.insert(employees).values(
       seed.employeeNames.map((name) => ({

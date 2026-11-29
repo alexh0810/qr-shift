@@ -45,7 +45,7 @@ sequenceDiagram
 
 **Identity.** Users sign in with Firebase Authentication (email/password or Google). Google sign-in uses a popup only; there is no redirect fallback. The browser posts the Firebase ID token to `POST /api/session`; the API verifies it, requires a verified email, and exchanges it for a Firebase **session cookie** (`__session`, 5 days, `HttpOnly; Secure; SameSite=Strict; Path=/`). Every protected route verifies the cookie with `verifySessionCookie(cookie, true)` (revocation checked), so signing out or disabling an account takes effect immediately. Signing out (`DELETE /api/session`) revokes the user's refresh tokens, which ends their sessions on every device, and then clears the cookie even if revocation fails.
 
-**Authorization.** `store_members(store_id, email, role)` is the only source of access. `requireRole('manager' | 'owner')` is a Fastify `preHandler` that resolves the store from `:storeId` or `:qr_token`, looks up the caller's role and answers **403** unless the role is sufficient (owner satisfies manager). Unknown stores are also 403. Handlers contain no role checks. `requireSession` only requires a signed-in user (used by store creation and `/api/me`). The QR controls (`api/src/routes/qr.ts`: mode, location, reissue, display-key reset) use `requireRole('owner')` with the store taken from `:storeId`, so managers cannot reach them; `qr_secret` is never returned and `display_key` only to owners.
+**Authorization.** `store_members(store_id, email, role)` is the only source of access. `requireRole('manager' | 'owner')` is a Fastify `preHandler` that resolves the store from `:storeId` or `:qr_token`, looks up the caller's role and answers **403** unless the role is sufficient (owner satisfies manager). Unknown stores are also 403. Handlers contain no role checks. `requireSession` only requires a signed-in user (used by store creation and `/api/me`). The QR controls (`api/src/routes/qr.ts`: mode, location, timezone, reissue, display-key reset) use `requireRole('owner')` with the store taken from `:storeId`, so managers cannot reach them; `qr_secret` is never returned and `display_key` only to owners.
 
 **CSRF (three independent layers).**
 1. `SameSite=Strict` session cookie; the site and API share one origin through the Vercel rewrite.
@@ -85,6 +85,7 @@ erDiagram
   employees ||--o{ timelogs : clocks
   stores ||--o{ store_members : grants
   timelogs ||--o{ corrections : "audited by"
+  stores ||--o{ pay_periods : closes
   stores {
     text id PK
     text name
@@ -96,6 +97,7 @@ erDiagram
     float lat "store location, null until configured"
     float lng "store location, null until configured"
     int radius_m "geofence radius in metres, default 150"
+    text timezone "IANA name, default UTC; pay-period dates are read in this zone"
   }
   employees {
     text id PK
@@ -125,6 +127,14 @@ erDiagram
     text changed_by "email of the manager, from the session"
     text reason "3 to 500 chars, enforced by the API and a CHECK"
     timestamptz created_at
+  }
+  pay_periods {
+    text id PK
+    text store_id FK
+    date starts_on "local date in the store timezone"
+    date ends_on "local date, not before starts_on (CHECK)"
+    timestamptz closed_at
+    text closed_by "email of the manager, from the session"
   }
 ```
 
@@ -162,6 +172,7 @@ The API ships as a Docker image (`api/Dockerfile`, Node 22, non-root user) to Cl
 | `invalid_display_key` | 401 | Display QR requested with an unknown store, a printed store, or a missing or wrong `x-display-key` |
 | `invalid_qr_mode` | 400 | Owner set a QR mode other than `display` or `printed` |
 | `invalid_location` | 400 | Owner location outside lat/lng bounds, a half-set pair, or a radius that is not an integer from 25 to 1000 |
+| `invalid_timezone` | 400 | Store creation, demo store or owner timezone change with a name that is not a valid IANA timezone |
 | `qr_required` | 403 | Clock at a display-mode store without a ticket |
 | `qr_expired` | 403 | Display QR older than 60 s or clock ticket older than 120 s, tampered, for another store, or its `w`/`sig` missing or malformed |
 | `unauthenticated` | 401 | No valid session cookie |
