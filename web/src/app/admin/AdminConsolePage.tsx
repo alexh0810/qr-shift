@@ -7,7 +7,6 @@ import {
   Archive,
   AlertCircle,
   Building2,
-  CalendarDays,
   Check,
   CheckCircle2,
   Copy,
@@ -21,9 +20,14 @@ import {
   Search,
   Store as StoreIcon,
   Users,
+  type LucideIcon,
 } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
+import { BrandMark } from "@/components/BrandMark";
+import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
+import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
+import { WorkspaceStatCard } from "@/components/manager/WorkspaceStatCard";
 import QrSettingsPanel from "@/components/QrSettingsPanel";
 import StoreMembersPanel from "@/components/StoreMembersPanel";
 import {
@@ -85,6 +89,35 @@ function formatTokenPreview(token: string) {
   }
 
   return `${token.slice(0, 5)}...${token.slice(-4)}`;
+}
+
+function ErrorNotice({ message, className = "" }: { message: string; className?: string }) {
+  if (!message) {
+    return null;
+  }
+
+  return (
+    <div
+      role="alert"
+      className={`flex items-start gap-3 rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground ${className}`.trim()}
+    >
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
+      <p>{message}</p>
+    </div>
+  );
+}
+
+function PanelIcon({ icon: Icon, tone = "primary" }: { icon: LucideIcon; tone?: "primary" | "demo" }) {
+  const toneClass =
+    tone === "demo"
+      ? "border-[color:rgba(201,133,18,0.18)] bg-[color:rgba(201,133,18,0.08)] text-[color:#c98512]"
+      : "border-surfacestroke bg-background text-primary";
+
+  return (
+    <div className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] border ${toneClass}`}>
+      <Icon className="h-5 w-5" />
+    </div>
+  );
 }
 
 export default function AdminConsolePage() {
@@ -482,71 +515,54 @@ function AdminConsole() {
 
   return (
     <>
-      <div className="min-h-screen bg-[var(--background)] px-4 py-4 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 py-2">
-          <header className="rounded-[20px] border border-surfacestroke bg-surface px-5 py-4 shadow-[0_12px_40px_rgba(15,23,42,0.06)] sm:px-6">
-            <div className="flex items-start gap-4">
-              <div className="hidden h-12 w-12 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary sm:inline-flex">
-                <StoreIcon className="h-6 w-6" />
-              </div>
-              <div className="flex-1 space-y-1">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-text-muted">
-                  Owner Console
-                </p>
-                <h1 className="font-display text-[clamp(1.75rem,3vw,2.25rem)] font-bold tracking-[-0.04em] text-foreground">
-                  Store setup and QR operations
-                </h1>
-              </div>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await logout();
-                  } catch {
-                    // reload below shows the real state
-                  }
-                  window.location.reload();
-                }}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
-              >
-                <LogOut className="h-4 w-4" />
-                <span>Sign out</span>
-              </button>
-            </div>
-          </header>
-
-          <section className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[18px] border border-surfacestroke bg-surface px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Total Stores</p>
-                <Building2 className="h-4 w-4 text-primary" />
-              </div>
-              <p className="mt-4 font-display text-3xl font-bold tracking-[-0.04em] text-foreground">{totalStores}</p>
-            </div>
-
-            <div className="rounded-[18px] border border-surfacestroke bg-surface px-5 py-4 shadow-[0_10px_30px_rgba(15,23,42,0.05)]">
-              <div className="flex items-center justify-between">
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Latest Store</p>
-                <CalendarDays className="h-4 w-4 text-primary" />
-              </div>
-              <p className="mt-4 truncate font-display text-2xl font-bold tracking-[-0.04em] text-foreground">{latestStoreLabel}</p>
-              <p className="mt-1 text-sm text-text-muted">{latestCreatedLabel}</p>
-            </div>
+      <ManagerWorkspaceShell
+        workspaceLabel="Owner console"
+        workspaceName="Stores and QR codes"
+        utilitySlot={
+          <button
+            type="button"
+            onClick={async () => {
+              try {
+                await logout();
+              } catch {
+                // reload below shows the real state
+              }
+              window.location.reload();
+            }}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Sign out</span>
+          </button>
+        }
+      >
+        <h1 className="sr-only">Owner console</h1>
+        <div className="flex flex-col gap-4 sm:gap-6">
+          <section className="grid grid-cols-2 gap-3 sm:gap-4">
+            <WorkspaceStatCard
+              compact
+              label="Stores"
+              value={totalStores}
+              icon={<Building2 className="h-5 w-5" />}
+            />
+            <WorkspaceStatCard
+              compact
+              label="Latest store"
+              value={<span className="block break-words font-display text-xl sm:text-2xl">{latestStoreLabel}</span>}
+              description={latestCreatedLabel}
+              className="min-w-0"
+            />
           </section>
 
-          <div className="grid items-start gap-6 xl:grid-cols-12">
-            <section className="rounded-[20px] border border-surfacestroke bg-surface px-5 py-5 shadow-[0_14px_40px_rgba(15,23,42,0.06)] sm:px-6 xl:col-span-7">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Create Store</p>
-                  <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] text-foreground">New location setup</h2>
-                </div>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
-                  <StoreIcon className="h-5 w-5" />
-                </div>
-              </div>
-
-              <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+          <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-12">
+            <WorkspacePanel
+              eyebrow="Create store"
+              title="New location setup"
+              inlineHeaderOnMobile
+              headerActions={<PanelIcon icon={StoreIcon} />}
+              className="min-w-0 lg:col-span-7"
+            >
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <label className="block space-y-2">
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Store Name</span>
                   <input
@@ -638,14 +654,7 @@ function AdminConsole() {
                   </div>
                 ) : null}
 
-                {storeCreationError ? (
-                  <div className="rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground">
-                    <div className="flex items-start gap-3">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-                      <p>{storeCreationError}</p>
-                    </div>
-                  </div>
-                ) : null}
+                <ErrorNotice message={storeCreationError} />
 
                 <button
                   type="submit"
@@ -666,19 +675,10 @@ function AdminConsole() {
                       Need a realistic store fast? Create a demo location with sample employees and timelogs using the same output flow.
                     </p>
                   </div>
-                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[color:rgba(201,133,18,0.18)] bg-[color:rgba(201,133,18,0.08)] text-[color:#c98512]">
-                    <FlaskConical className="h-5 w-5" />
-                  </div>
+                  <PanelIcon icon={FlaskConical} tone="demo" />
                 </div>
 
-                {demoStoreError ? (
-                  <div className="mt-4 rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground">
-                    <div className="flex items-start gap-3">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-                      <p>{demoStoreError}</p>
-                    </div>
-                  </div>
-                ) : null}
+                <ErrorNotice message={demoStoreError} className="mt-4" />
 
                 <button
                   type="button"
@@ -690,21 +690,17 @@ function AdminConsole() {
                   Create demo store
                 </button>
               </div>
-            </section>
+            </WorkspacePanel>
 
-            <section className="rounded-[20px] border border-surfacestroke bg-surface px-5 py-5 shadow-[0_14px_40px_rgba(15,23,42,0.06)] sm:px-6 xl:col-span-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">New QR Output</p>
-                  <h2 className="mt-1 font-display text-xl font-bold tracking-[-0.03em] text-foreground">Printable sheet preview</h2>
-                </div>
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-primary/15 bg-primary/10 text-primary">
-                  <QrCode className="h-5 w-5" />
-                </div>
-              </div>
-
+            <WorkspacePanel
+              eyebrow="New QR output"
+              title="Printable sheet preview"
+              inlineHeaderOnMobile
+              headerActions={<PanelIcon icon={QrCode} />}
+              className="min-w-0 lg:col-span-5"
+            >
               {previewStatus ? (
-                <div className={`mt-5 rounded-[14px] border px-4 py-4 ${statusAccentClass}`}>
+                <div className={`mb-5 rounded-[14px] border px-4 py-4 ${statusAccentClass}`}>
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className={`mt-0.5 h-5 w-5 shrink-0 ${statusIconClass}`} />
                     <h3 className="text-base font-bold text-foreground">{previewStatus.title}</h3>
@@ -712,10 +708,10 @@ function AdminConsole() {
                 </div>
               ) : null}
 
-              <div className="mt-5 flex min-h-[320px] flex-col items-center justify-center rounded-[18px] border border-dashed border-surfacestroke bg-background p-6 text-center">
+              <div className="qr-grid-accent flex min-h-[320px] flex-col items-center justify-center rounded-[var(--radius-panel)] border border-surfacestroke bg-background p-6 text-center">
                 {previewStore ? (
                   <>
-                    <div className="rounded-[20px] border border-primary/10 bg-white p-5 shadow-[0_10px_30px_rgba(36,92,255,0.08)]">
+                    <div className="rounded-[20px] border border-border-strong bg-white p-5 shadow-[var(--shadow-panel)]">
                       <QRCodeSVG
                         value={previewScanUrl}
                         size={224}
@@ -728,9 +724,7 @@ function AdminConsole() {
                   </>
                 ) : (
                   <>
-                    <div className="inline-flex h-16 w-16 items-center justify-center rounded-3xl border border-primary/12 bg-primary/10 text-primary">
-                      <QrCode className="h-7 w-7" />
-                    </div>
+                    <BrandMark showWordmark={false} />
                     <p className="mt-4 text-base font-bold text-foreground">No new QR generated yet</p>
                   </>
                 )}
@@ -767,18 +761,15 @@ function AdminConsole() {
                   </div>
                 </div>
               ) : null}
-            </section>
+            </WorkspacePanel>
 
-            <section className="rounded-[20px] border border-surfacestroke bg-surface shadow-[0_14px_40px_rgba(15,23,42,0.06)] xl:col-span-12">
-              <div className="flex flex-col gap-4 border-b border-surfacestroke px-5 py-4 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Store Registry</p>
-                  <h2 className="mt-1 font-display text-2xl font-bold tracking-[-0.03em] text-foreground">
-                    Re-download QR sheets
-                  </h2>
-                </div>
-
-                <div className="flex flex-col gap-3 sm:flex-row">
+            <WorkspacePanel
+              eyebrow="Store registry"
+              title="Your stores"
+              description="Manage each roster, its managers and QR settings, or download the QR sheet again."
+              className="min-w-0 lg:col-span-12"
+              headerActions={
+                <>
                   <label className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-surfacestroke bg-background px-4 text-sm text-text-muted sm:min-w-[260px]">
                     <Search className="h-4 w-4 text-primary" />
                     <input
@@ -797,29 +788,20 @@ function AdminConsole() {
                     <RefreshCcw className={`h-4 w-4 ${storesLoading ? "animate-spin" : ""}`} />
                     Refresh
                   </button>
-                </div>
-              </div>
+                </>
+              }
+            >
+              <ErrorNotice message={storesError} className="mb-4" />
 
-              {storesError ? (
-                <div className="border-b border-surfacestroke px-5 py-4 sm:px-6">
-                  <div className="rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground">
-                    <div className="flex items-start gap-3">
-                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-                      <p>{storesError}</p>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="hidden border-b border-surfacestroke px-5 py-3 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted sm:grid sm:grid-cols-[minmax(0,1.4fr)_150px_130px_140px] sm:gap-4 sm:px-6">
+              <div className="hidden border-b border-surfacestroke px-4 pb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted lg:grid lg:grid-cols-[minmax(0,1fr)_130px_150px_320px] lg:gap-4">
                 <span>Store</span>
                 <span>Created</span>
                 <span>Token</span>
                 <span className="text-right">Action</span>
               </div>
 
-              <div className="px-5 py-4 sm:px-6">
-                <div className="max-h-[460px] overflow-y-auto pr-1">
+              <div className="pt-4">
+                <div>
                   {storesLoading && ownerStores.length === 0 ? (
                     <div className="flex min-h-[240px] items-center justify-center rounded-[18px] border border-dashed border-surfacestroke bg-background px-4">
                       <div className="flex items-center gap-3 text-sm font-medium text-text-muted">
@@ -837,7 +819,7 @@ function AdminConsole() {
                             key={store.id}
                             className="rounded-[16px] border border-surfacestroke bg-background px-4 py-4 transition hover:border-primary/40 hover:bg-[color:rgba(36,92,255,0.03)]"
                           >
-                          <div className="flex flex-col gap-4 sm:grid sm:grid-cols-[minmax(0,1.4fr)_150px_130px_140px] sm:items-center sm:gap-4">
+                          <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_130px_150px_320px] lg:items-center lg:gap-4">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <p className="truncate text-base font-bold text-foreground">{store.name}</p>
@@ -876,7 +858,7 @@ function AdminConsole() {
                                 </p>
                               ) : null}
                             </div>
-                            <div className="flex flex-wrap justify-start gap-2 sm:justify-end">
+                            <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
                               <button
                                 type="button"
                                 onClick={() => handleToggleRoster(store.id)}
@@ -919,23 +901,9 @@ function AdminConsole() {
                                 ) : null}
                               </div>
 
-                              {rosterError ? (
-                                <div className="mt-4 rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground">
-                                  <div className="flex items-start gap-3">
-                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-                                    <p>{rosterError}</p>
-                                  </div>
-                                </div>
-                              ) : null}
+                              <ErrorNotice message={rosterError} className="mt-4" />
 
-                              {rosterActionError ? (
-                                <div className="mt-4 rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground">
-                                  <div className="flex items-start gap-3">
-                                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-                                    <p>{rosterActionError}</p>
-                                  </div>
-                                </div>
-                              ) : null}
+                              <ErrorNotice message={rosterActionError} className="mt-4" />
 
                               <div className="mt-4 flex flex-col gap-3 rounded-[14px] border border-surfacestroke bg-background px-4 py-4 sm:flex-row">
                                 <input
@@ -1074,11 +1042,10 @@ function AdminConsole() {
                   )}
                 </div>
               </div>
-            </section>
-
+            </WorkspacePanel>
           </div>
         </div>
-      </div>
+      </ManagerWorkspaceShell>
 
       <div className="pointer-events-none fixed left-0 top-0 -z-10 opacity-0" aria-hidden="true">
         {pendingDownloadStore ? (
