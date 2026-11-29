@@ -148,6 +148,8 @@ Primary keys are text so the IDs and printed QR tokens that came from the origin
 
 Managers edit clock-in and clock-out times inline on `/reports/[qr_token]`. An edit commits on blur or Enter and shows immediately, then the reason dialog opens. Save posts the correction with the reason and the page refetches the snapshot; Cancel and save errors also refetch, which reverts the optimistic row (an error stays in the banner). Same-day future clock-out edits remain device-local drafts: they never ask for a reason and write no audit rows.
 
+The report range filter uses the browser's local days, while pay periods are locked by local date in the store timezone. When the two zones differ, the shifts shown at a range's edges can differ from those locked; the API check is authoritative.
+
 Printing: **Print / PDF** calls `window.print()`. Tailwind `print:` utilities hide the navigation bar, filters and buttons, render the time inputs as plain text and keep the summary, closed-period banners and tables; `globals.css` sets the `@page` margin ([D19](decisions.md)).
 
 `attachCorrections` maps the snapshot's correction rows to timesheet rows by timelog id (the row's clock-in and clock-out logs), oldest first. A row with at least one edit shows an Edited badge, a native `<details>` that lists every edit: original and new time, who, when and why. The CSV `Edited` column is `Yes` for shifts with at least one edit and empty otherwise. Tailwind scans `src/features` as well as `src/app` and `src/components`.
