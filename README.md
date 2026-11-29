@@ -48,6 +48,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - **Dashboard and reports:** managers open `/dashboard/[qr_token]` or `/reports/[qr_token]`. Managers and owners sign in with an email/password or Google account (the sign-in form appears inline); access is per store (`owner` or `manager`). Reports give per-employee and all-staff totals in decimal hours, with CSV export.
 - **Corrections:** managers change completed shifts in Reports and must give a reason; every change is kept as an audit row, shown as an Edited badge and a CSV `Edited` column.
 - **Pay periods:** managers close a finished period in Reports; its shifts can no longer be corrected.
+- **PDF:** Print / PDF on Reports prints the selected range; use the browser's Save as PDF.
 - **Demo data:** the owner console at `/admin` (any signed-in user can create a store and becomes its owner) creates demo stores with realistic fake timelogs for walkthroughs.
 
 ## Configuration notes
@@ -62,6 +63,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - **Display tablet:** needs power, a connection and a screen that stays awake; a leaked display link can show the QR from anywhere until the owner resets it.
 - **Reissue:** reissuing the QR affects display mode only; printed QR codes keep working.
 - **Audit trail:** corrections are recorded per timelog with the manager's email, but the history is not editable or exportable on its own (it appears in Reports and as `Edited` in the CSV), and same-day future clock-out drafts are device-local and not audited.
+- **Pay periods:** a closed period cannot be reopened or edited in the app; stores created before pay periods use UTC until the owner sets the timezone in `/admin`; the PDF is the browser's print output, so layout varies slightly between browsers.
 - **Roster visibility:** the employee list is readable with the store's QR token; only clocking is gated.
 
 ## Documentation

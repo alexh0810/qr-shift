@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { endOfDay, endOfWeek, format, parseISO, startOfDay, startOfWeek } from "date-fns";
-import { AlertTriangle, Download, Loader2, LogOut, RefreshCw } from "lucide-react";
+import { AlertTriangle, Download, Loader2, LogOut, Printer, RefreshCw } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
 import { ManagerWorkspaceHeader } from "@/components/manager/ManagerWorkspaceHeader";
@@ -355,6 +355,14 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
           }
           primaryAction={
             reportData.length > 0 ? (
+              <div className="flex flex-col gap-3 sm:flex-row print:hidden">
+              <button
+                onClick={() => window.print()}
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+              >
+                <Printer className="h-4 w-4" />
+                <span>Print / PDF</span>
+              </button>
               <button
                 onClick={downloadCsv}
                 className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-primary bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
@@ -362,6 +370,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                 <Download className="h-4 w-4" />
                 <span>Export CSV</span>
               </button>
+              </div>
             ) : null
           }
           secondaryAction={
@@ -374,7 +383,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                 }
                 window.location.reload();
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background print:hidden"
               title="Sign out"
             >
               <LogOut className="h-4 w-4" />
@@ -419,7 +428,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+            <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between print:hidden">
               <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
                 <div className="flex min-h-[44px] flex-col gap-2 rounded-[18px] border border-surfacestroke bg-background px-3 py-3 sm:flex-row sm:items-center sm:rounded-[20px]">
                   <input

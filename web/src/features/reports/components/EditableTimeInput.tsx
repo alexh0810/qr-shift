@@ -81,7 +81,7 @@ export function EditableTimeInput({
           event.currentTarget.blur();
         }
       }}
-      className={className}
+      className={`${className} print:border-0 print:bg-transparent print:p-0`}
     />
   );
 }
