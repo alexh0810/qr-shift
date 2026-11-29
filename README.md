@@ -60,6 +60,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - **Printed mode:** the printed QR can be photographed and reused, which is why every clock-in is location-flagged. The flag is advisory and never blocks: location comes from the phone's browser and can be spoofed, denied or inaccurate, and a store without coordinates records nothing.
 - **Display tablet:** needs power, a connection and a screen that stays awake; a leaked display link can show the QR from anywhere until the owner resets it.
 - **Reissue:** reissuing the QR affects display mode only; printed QR codes keep working.
+- **Audit trail:** corrections are recorded per timelog with the manager's email, but the history is not editable or exportable on its own (it appears in Reports and as `Edited` in the CSV), and same-day future clock-out drafts are device-local and not audited.
 - **Roster visibility:** the employee list is readable with the store's QR token; only clocking is gated.
 
 ## Documentation
