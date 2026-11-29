@@ -259,10 +259,10 @@ export async function saveReportCorrection(
   }
 
   return db.transaction(async (tx) => {
-    await tx.select({ id: stores.id }).from(stores).where(eq(stores.id, store.id)).for("share");
+    const [{ timezone }] = await tx.select({ timezone: stores.timezone }).from(stores).where(eq(stores.id, store.id)).for("share");
     const closed = await tx.select().from(payPeriods).where(eq(payPeriods.store_id, store.id));
     const assertOpen = (...instants: Date[]) => {
-      if (inClosedPeriod(closed, instants, store.timezone)) {
+      if (inClosedPeriod(closed, instants, timezone)) {
         throw new Error("period_closed");
       }
     };

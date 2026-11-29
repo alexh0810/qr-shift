@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { localDate } from "../pay-periods.js";
 import { corrections } from "../db/schema.js";
 import { buildTestApp, seededDb, sessionFor } from "../test-support.js";
 
@@ -179,6 +180,15 @@ test("manager closes a finished period; invalid, unfinished and overlapping peri
 
   const snapshot = (await app.inject({ method: "GET", url: "/api/manager/qr-1/reports", cookies: managerCookie() })).json();
   assert.deepEqual(snapshot.pay_periods.map((period: { starts_on: string }) => period.starts_on), ["2026-04-01", "2026-04-16"]);
+});
+
+test("close date boundary: a period ending today is unfinished, one ending yesterday closes", async () => {
+  const app = buildTestApp(await seededDb());
+  const today = localDate(new Date(), "UTC");
+  const yesterday = new Date(Date.parse(`${today}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const notEnded = await closePeriod(app, { starts_on: "2026-01-01", ends_on: today });
+  assert.deepEqual([notEnded.statusCode, notEnded.json().error], [400, "period_not_ended"]);
+  assert.equal((await closePeriod(app, { starts_on: "2026-01-01", ends_on: yesterday })).statusCode, 200);
 });
 
 test("corrections touching a closed period get 409 period_closed and change nothing", async () => {

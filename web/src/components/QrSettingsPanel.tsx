@@ -66,7 +66,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
     }, "Location saved.");
 
   const zones = settings
-    ? Array.from(new Set([settings.timezone ?? "UTC",...Intl.supportedValuesOf("timeZone")])).sort()
+    ? Array.from(new Set([settings.timezone ?? "UTC",...(Intl.supportedValuesOf?.("timeZone") ?? [])])).sort()
     : [];
 
   const displayLink = settings?.display_key

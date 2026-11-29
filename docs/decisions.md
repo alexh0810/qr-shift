@@ -121,7 +121,7 @@ Each entry: context, options considered, decision, consequences.
 - **Context:** Pay periods are calendar-date ranges, but timelogs are instants. The server (UTC) and a manager's browser can disagree on the date of a late-evening shift.
 - **Options:** the viewer's browser timezone; UTC; one IANA timezone per store.
 - **Decision:** `stores.timezone` (IANA name, default `UTC`). The browser's timezone is sent when a store or demo store is created; owners can change it with `PUT /api/admin/stores/:storeId/timezone`. Names are validated with `Intl.DateTimeFormat` (`isValidTimeZone`, at most 64 characters) and `localDate(instant, timeZone)` gives the `YYYY-MM-DD` date.
-- **Consequences:** a shift belongs to the same pay-period date for every viewer. All period checks compare the local date (`YYYY-MM-DD`) of a timestamp in the store zone, which avoids DST and offset math and needs no library. Existing stores get `UTC` rather than a backfilled guess, because a migration would hardcode one user's locale; the owner fixes it in `/admin`. Changing the zone later does not rewrite closed periods, which store dates.
+- **Consequences:** a shift belongs to the same pay-period date for every viewer. All period checks compare the local date (`YYYY-MM-DD`) of a timestamp in the store zone, which avoids DST and offset math and needs no library. Existing stores get `UTC` rather than a backfilled guess, because a migration would hardcode one user's locale; the owner fixes it in `/admin`. Changing the zone later does not rewrite closed periods, which store dates, so it changes which shifts fall inside existing closed periods.
 
 ## D18. A pay period exists only once closed; closed periods are final
 
@@ -132,7 +132,7 @@ Each entry: context, options considered, decision, consequences.
 
 ## D19. PDF export is the browser's print output
 
-- **Context:** Managers want a PDF of the selected range for payroll. The spec allows no PDF library.
+- **Context:** Managers want a PDF of the selected range for payroll. The spec (section 8) allows no PDF library.
 - **Options:** a server-side PDF renderer; a client PDF library; a print stylesheet.
-- **Decision:** PDF = `window.print()` button plus Tailwind `print:` utilities: navigation, filters and buttons hidden, time inputs render as plain text, `@page` margin. Why: spec 8 'no library'; the browser's Save as PDF is the export.
+- **Decision:** PDF = `window.print()` button plus Tailwind `print:` utilities: navigation, filters and buttons hidden, time inputs render as plain text, `@page` margin. The browser's Save as PDF is the export.
 - **Consequences:** no dependency and no server work. Layout varies slightly between browsers, and the closed-period banners print with the report.

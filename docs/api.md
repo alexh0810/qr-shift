@@ -72,14 +72,14 @@ Auth: session cookie. Listing and creating stores need only a signed-in user; ev
 | Method & path | Body | 200 | Errors |
 | --- | --- | --- | --- |
 | `GET /api/admin/stores` | — | `{ stores: [{ id, name, qr_token, qr_mode, created_at }] }` — stores the caller owns, newest first | 401 |
-| `POST /api/admin/stores` | `{ storeName, employeeNames: string[], timezone? }` — `timezone` is an IANA name such as `Europe/Helsinki` (default `UTC`) | `{ storeId, storeName, qrToken }`; the caller becomes owner | 401 · 400 `Add a store name and at least one employee.` · 400 `invalid_timezone` |
+| `POST /api/admin/stores` | `{ storeName, employeeNames: string[], timezone? }` — `timezone` is an IANA name such as `Europe/Helsinki` (default `UTC`) | `{ storeId, storeName, qrToken }`; the caller becomes owner | 401 · 400 `Add a store name and at least one employee.` · 400 `invalid_timezone` (`Pick a valid timezone.`) |
 | `GET /api/admin/stores/:storeId/employees` | — | `{ store, employees }` — archived included, active first | 401 · 403 |
 | `POST /api/admin/stores/:storeId/employees` | `{ name }` | `{ employee }` | 400 `Enter an employee name.` · 400 `An employee with that name already exists for this store.` · 401 · 403 |
 | `PATCH /api/admin/stores/:storeId/employees/:employeeId` | `{ name?, status?: "active" \| "archived" }` | `{ employee }` | 404 `Employee not found.` · 400 `This employee does not belong to the selected store.` · 400 duplicate / empty name · 400 `No employee changes were provided.` · 401 · 403 |
 | `GET /api/admin/stores/:storeId/members` | — | `{ members: [{ email, role }] }` — owners first | 401 · 403 |
 | `POST /api/admin/stores/:storeId/members` | `{ email }` | `{ member: { email, role: "manager" } }` | 400 `Enter a valid email address.` · 400 `That person already has access to this store.` · 403 |
 | `DELETE /api/admin/stores/:storeId/members/:email` | — | `{ ok: true }` | 404 `No manager with that email.` · 400 `Owners can't be removed.` · 403 |
-| `POST /api/admin/demo-store` | `{ timezone? }` (default `UTC`) | `{ storeId, storeName, qrToken }` — a store with 4 employees and the past 7 days of shifts, one employee still clocked in; the caller becomes owner | 401 · 400 `invalid_timezone` |
+| `POST /api/admin/demo-store` | `{ timezone? }` (default `UTC`) | `{ storeId, storeName, qrToken }` — a store with 4 employees and the past 7 days of shifts, one employee still clocked in; the caller becomes owner | 401 · 400 `invalid_timezone` (`Pick a valid timezone.`) |
 
 Employee names are unique per store after trimming, lowercasing and collapsing spaces.
 
