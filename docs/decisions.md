@@ -129,3 +129,10 @@ Each entry: context, options considered, decision, consequences.
 - **Options:** a draft/closed status on a stored period; a reopen action; closed-only rows with a lock on the store row.
 - **Decision:** A `pay_periods` row exists only when closed (`closed_at`, `closed_by` NOT NULL, `CHECK (starts_on <= ends_on)`); no reopen, edit or delete. Close takes the store row `FOR UPDATE`, checks overlap, inserts. Corrections take the store row `FOR SHARE` and reject when the old or new local date of any touched timelog is inside a closed period (409 `period_closed`). Clock-ins are not checked: they use the server clock and a period can only be closed after its last day.
 - **Consequences:** the shared store-row lock serializes close against corrections without a table lock. Reopen is YAGNI for the course scope; mistakes are fixed in SQL by the owner (documented limit).
+
+## D19. PDF export is the browser's print output
+
+- **Context:** Managers want a PDF of the selected range for payroll. The spec allows no PDF library.
+- **Options:** a server-side PDF renderer; a client PDF library; a print stylesheet.
+- **Decision:** PDF = `window.print()` button plus Tailwind `print:` utilities: navigation, filters and buttons hidden, time inputs render as plain text, `@page` margin. Why: spec 8 'no library'; the browser's Save as PDF is the export.
+- **Consequences:** no dependency and no server work. Layout varies slightly between browsers, and the closed-period banners print with the report.
