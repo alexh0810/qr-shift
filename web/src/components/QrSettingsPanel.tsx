@@ -66,7 +66,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
     }, "Location saved.");
 
   const zones = settings
-    ? Array.from(new Set([settings.timezone, ...Intl.supportedValuesOf("timeZone")])).sort()
+    ? Array.from(new Set([settings.timezone ?? "UTC",...Intl.supportedValuesOf("timeZone")])).sort()
     : [];
 
   const displayLink = settings?.display_key
@@ -183,7 +183,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
             <label className="text-xs font-bold text-text-muted">
               Store timezone
               <select
-                value={settings.timezone}
+                value={settings.timezone ?? "UTC"}
                 disabled={busy}
                 onChange={(event) => void run(() => setStoreTimezone(storeId, event.target.value), "Timezone saved.")}
                 className="mt-1 block h-11 w-full max-w-xs rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"

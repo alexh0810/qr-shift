@@ -19,5 +19,5 @@ export function rowInClosedPeriod(row: TimesheetRow, periods: PayPeriod[], timeZ
 }
 
 export function canClosePeriod(periods: PayPeriod[], start: string, end: string, today: string) {
-  return start <= end && end < today && periodsInRange(periods, start, end).length === 0;
+  return start !== "" && end !== "" && start <= end && end < today && periodsInRange(periods, start, end).length === 0;
 }

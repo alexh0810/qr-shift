@@ -20,6 +20,8 @@ assert.equal(canClosePeriod([period], "2026-04-16", "2026-04-30", "2026-05-01"),
 assert.equal(canClosePeriod([period], "2026-04-16", "2026-05-01", "2026-05-01"), false);
 assert.equal(canClosePeriod([period], "2026-04-10", "2026-04-20", "2026-05-01"), false);
 assert.equal(canClosePeriod([], "2026-04-20", "2026-04-19", "2026-05-01"), false);
+assert.equal(canClosePeriod([], "", "2026-04-19", "2026-05-01"), false);
+assert.equal(canClosePeriod([], "2026-04-10", "", "2026-05-01"), false);
 
 const parsed = parseReportsSnapshot({ store: { id: "s", name: "S", qr_token: "q" }, employees: [], timelogs: [] } as never);
 assert.deepEqual([parsed.payPeriods, parsed.timezone], [[], "UTC"]);
