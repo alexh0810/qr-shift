@@ -1,4 +1,4 @@
-import { Correction, Employee, OwnerStoreSummary, PublicStore, Timelog } from "@/types";
+import { Correction, Employee, OwnerStoreSummary, PayPeriod, PublicStore, Timelog } from "@/types";
 
 export interface SerializedEmployee extends Omit<Employee, "created_at"> {
   created_at: string;
@@ -12,6 +12,10 @@ export interface SerializedCorrection extends Omit<Correction, "old_timestamp" |
   old_timestamp: string | null;
   new_timestamp: string;
   created_at: string;
+}
+
+export interface SerializedPayPeriod extends Omit<PayPeriod, "closed_at"> {
+  closed_at: string;
 }
 
 export interface SerializedOwnerStoreSummary extends Omit<OwnerStoreSummary, "created_at"> {
@@ -36,6 +40,7 @@ export interface ReportsSnapshotDto {
   employees: SerializedEmployee[];
   timelogs: SerializedTimelog[];
   corrections?: SerializedCorrection[];
+  pay_periods?: SerializedPayPeriod[];
 }
 
 export interface StoreLookupDto {

@@ -9,6 +9,7 @@ import {
   resetDisplayKey,
   setQrMode,
   setStoreLocation,
+  setStoreTimezone,
 } from "@/lib/client-api";
 import { readLocation } from "@/lib/geolocation";
 
@@ -63,6 +64,10 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
       }
       return setStoreLocation(storeId, lat, lng, Number(radius));
     }, "Location saved.");
+
+  const zones = settings
+    ? Array.from(new Set([settings.timezone, ...Intl.supportedValuesOf("timeZone")])).sort()
+    : [];
 
   const displayLink = settings?.display_key
     ? `${window.location.origin}/display/${encodeURIComponent(storeId)}#${settings.display_key}`
@@ -172,6 +177,24 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
               ) : null}
             </div>
             <p className="mt-2">Do this while standing in the store.</p>
+          </div>
+
+          <div className="mt-4 border-t border-surfacestroke pt-3 text-sm font-medium text-text-muted">
+            <label className="text-xs font-bold text-text-muted">
+              Store timezone
+              <select
+                value={settings.timezone}
+                disabled={busy}
+                onChange={(event) => void run(() => setStoreTimezone(storeId, event.target.value), "Timezone saved.")}
+                className="mt-1 block h-11 w-full max-w-xs rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"
+              >
+                {zones.map((zone) => (
+                  <option key={zone} value={zone}>
+                    {zone}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
         </>
       ) : null}

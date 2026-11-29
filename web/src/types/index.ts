@@ -10,6 +10,15 @@ export interface PublicStore {
   name: string;
   qr_token: string;
   qr_mode?: "display" | "printed";
+  timezone?: string;
+}
+
+export interface PayPeriod {
+  id: string;
+  starts_on: string;
+  ends_on: string;
+  closed_at: Date;
+  closed_by: string;
 }
 
 export interface OwnerStoreSummary {

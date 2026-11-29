@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { endOfDay, endOfWeek, format, startOfDay, startOfWeek } from "date-fns";
+import { endOfDay, endOfWeek, format, parseISO, startOfDay, startOfWeek } from "date-fns";
 import { AlertTriangle, Download, Loader2, LogOut, RefreshCw } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
@@ -12,6 +12,7 @@ import { AllEmployeesTimesheetTable } from "@/features/reports/components/AllEmp
 import { EmployeeReportDetail } from "@/features/reports/components/EmployeeReportDetail";
 import { ReasonDialog } from "@/features/reports/components/ReasonDialog";
 import { attachCorrections } from "@/features/reports/corrections";
+import { canClosePeriod, localDate, periodsInRange, rowInClosedPeriod } from "@/features/reports/pay-periods";
 import { useIsPhoneWidth } from "@/features/reports/useIsPhoneWidth";
 import {
   buildReportData,
@@ -30,8 +31,8 @@ import {
 } from "@/features/reports/drafts";
 import type { ReportDraft, TimesheetRow } from "@/features/reports/types";
 import { buildReportsCsv } from "@/features/reports/export";
-import { getReportsSnapshot, logout, saveReportCorrection } from "@/lib/client-api";
-import { Correction, Employee, PublicStore, Timelog } from "@/types";
+import { closePayPeriod, getReportsSnapshot, logout, saveReportCorrection } from "@/lib/client-api";
+import { Correction, Employee, PayPeriod, PublicStore, Timelog } from "@/types";
 
 export default function ReportsPage({ params }: { params: { qr_token: string } }) {
   return (
@@ -49,6 +50,8 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [allLogs, setAllLogs] = useState<Timelog[]>([]);
   const [corrections, setCorrections] = useState<Correction[]>([]);
+  const [payPeriods, setPayPeriods] = useState<PayPeriod[]>([]);
+  const [timezone, setTimezone] = useState("UTC");
   const [pendingRow, setPendingRow] = useState<TimesheetRow | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +78,8 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
     setEmployees(snapshot.employees);
     setAllLogs(snapshot.timelogs);
     setCorrections(snapshot.corrections);
+    setPayPeriods(snapshot.payPeriods);
+    setTimezone(snapshot.timezone);
   }, [qrToken]);
 
   const fetchAndCalculate = useCallback(async () => {
@@ -159,6 +164,11 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
 
   const globalSummary = useMemo(() => summarizeEmployeeReports(reportData), [reportData]);
 
+  const refetchAfterCorrection = useCallback(
+    () => fetchSnapshot().catch(() => setSaveError("Failed to load store data. Refresh to see the saved times.")),
+    [fetchSnapshot],
+  );
+
   const updateTimesheetRow = useCallback(
     async (employeeId: string, rowIndex: number, field: "clockIn" | "clockOut", value: string) => {
       let updatedRow: TimesheetRow | null = null;
@@ -194,6 +204,12 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
 
       const committedRow = updatedRow as TimesheetRow;
 
+      if ((previousRow && rowInClosedPeriod(previousRow, payPeriods, timezone)) || rowInClosedPeriod(committedRow, payPeriods, timezone)) {
+        setSaveError("This shift is in a closed pay period.");
+        await refetchAfterCorrection();
+        return;
+      }
+
       const now = new Date();
       const usesLocalDraft =
         field === "clockOut" &&
@@ -218,12 +234,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
 
       setPendingRow(committedRow);
     },
-    [drafts, syncDrafts],
-  );
-
-  const refetchAfterCorrection = useCallback(
-    () => fetchSnapshot().catch(() => setSaveError("Failed to load store data. Refresh to see the saved times.")),
-    [fetchSnapshot],
+    [drafts, payPeriods, refetchAfterCorrection, syncDrafts, timezone],
   );
 
   const confirmCorrection = useCallback(
@@ -251,6 +262,20 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
     setPendingRow(null);
     await refetchAfterCorrection();
   }, [refetchAfterCorrection]);
+
+  const closeSelectedPeriod = useCallback(async () => {
+    const label = `${format(parseISO(dateStrStart), "dd-MM-yyyy")} to ${format(parseISO(dateStrEnd), "dd-MM-yyyy")}`;
+    if (!window.confirm(`Close ${label}? Shifts in it can no longer be edited.`)) {
+      return;
+    }
+    setSaveError(null);
+    try {
+      await closePayPeriod(qrToken, dateStrStart, dateStrEnd);
+    } catch (failure) {
+      setSaveError(failure instanceof Error ? failure.message : "QRShift couldn't close that period. Try again.");
+    }
+    await refetchAfterCorrection();
+  }, [dateStrEnd, dateStrStart, qrToken, refetchAfterCorrection]);
 
   const downloadCsv = useCallback(() => {
     const csv = buildReportsCsv(
@@ -297,6 +322,9 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
     (total, report) => total + report.timesheetRows.filter((row) => row.shiftState === "autoClosed").length,
     0,
   );
+
+  const rangePeriods = periodsInRange(payPeriods, dateStrStart, dateStrEnd);
+  const closable = canClosePeriod(payPeriods, dateStrStart, dateStrEnd, localDate(new Date(), timezone));
 
   if (loading) {
     return (
@@ -427,7 +455,15 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                 </label>
               </div>
 
-              <div className="flex justify-start xl:justify-end">
+              <div className="flex flex-col gap-2 sm:flex-row xl:justify-end">
+                {closable ? (
+                  <button
+                    onClick={() => void closeSelectedPeriod()}
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface sm:w-auto"
+                  >
+                    Close period
+                  </button>
+                ) : null}
                 <button
                   onClick={async () => {
                     await fetchSnapshot();
@@ -454,6 +490,17 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
             </div>
           </div>
         ) : null}
+
+        {rangePeriods.map((period) => (
+          <div
+            key={period.id}
+            className="rounded-[22px] border border-surfacestroke bg-background px-4 py-4 text-sm font-medium text-text-muted"
+          >
+            Closed pay period {format(parseISO(period.starts_on), "dd-MM-yyyy")} to{" "}
+            {format(parseISO(period.ends_on), "dd-MM-yyyy")} · closed by {period.closed_by} on{" "}
+            {format(period.closed_at, "dd-MM-yyyy HH:mm")}
+          </div>
+        ))}
 
         {error || saveError ? (
           <div className="rounded-[22px] border border-[color:color-mix(in_srgb,var(--error)_24%,var(--color-border-soft))] bg-error/10 px-4 py-4 text-sm font-semibold text-error">
