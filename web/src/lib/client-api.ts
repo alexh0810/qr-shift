@@ -17,7 +17,7 @@ import {
   StoreMember,
 } from "@/lib/api-types";
 import type { TimesheetRow } from "@/features/reports/types";
-import { Correction, DashboardEmployeeStatus, Employee, OwnerStoreSummary, PublicStore, ScanEmployeeStatus, Timelog } from "@/types";
+import { Correction, DashboardEmployeeStatus, Employee, OwnerStoreSummary, PayPeriod, PublicStore, ScanEmployeeStatus, Timelog } from "@/types";
 
 export class ApiError extends Error {
   constructor(
@@ -161,7 +161,7 @@ export async function createStore(storeName: string, employeeNames: string[]) {
       "Content-Type": "application/json",
     },
     credentials: "same-origin",
-    body: JSON.stringify({ storeName, employeeNames }),
+    body: JSON.stringify({ storeName, employeeNames, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   });
 
   return readJson<{ storeId: string; storeName: string; qrToken: string }>(response);
@@ -174,6 +174,7 @@ export async function createDemoStore() {
       "Content-Type": "application/json",
     },
     credentials: "same-origin",
+    body: JSON.stringify({ timezone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
   });
 
   return readJson<{ storeId: string; storeName: string; qrToken: string }>(response);
@@ -277,6 +278,8 @@ export async function getReportsSnapshot(qrToken: string): Promise<{
   employees: Employee[];
   timelogs: Timelog[];
   corrections: Correction[];
+  payPeriods: PayPeriod[];
+  timezone: string;
 }> {
   const response = await fetch(`/api/manager/${qrToken}/reports`, {
     credentials: "same-origin",
@@ -292,7 +295,19 @@ export function parseReportsSnapshot(payload: ReportsSnapshotDto) {
     timelogs: payload.timelogs.map(parseTimelog),
     // Optional so the web can deploy before the API that adds corrections.
     corrections: (payload.corrections ?? []).map(parseCorrection),
+    payPeriods: (payload.pay_periods ?? []).map((period) => ({ ...period, closed_at: new Date(period.closed_at) })),
+    timezone: payload.store.timezone ?? "UTC",
   };
+}
+
+export async function closePayPeriod(qrToken: string, startsOn: string, endsOn: string) {
+  const response = await fetch(`/api/manager/${qrToken}/pay-periods`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "same-origin",
+    body: JSON.stringify({ starts_on: startsOn, ends_on: endsOn }),
+  });
+  return readJson<{ pay_period: unknown }>(response);
 }
 
 export async function saveReportCorrection(
@@ -375,6 +390,7 @@ export interface QrSettings {
   lng: number | null;
   radius_m: number;
   display_key?: string | null;
+  timezone: string;
 }
 
 async function qrCall<T>(storeId: string, path: string, method: "GET" | "PUT" | "POST", body: object = {}) {
@@ -396,4 +412,6 @@ export const setStoreLocation = (storeId: string, lat: number, lng: number, radi
 export const reissueQr = async (storeId: string) => {
   await qrCall<{ ok: true }>(storeId, "qr/reissue", "POST");
 };
+export const setStoreTimezone = (storeId: string, timezone: string) =>
+  qrCall<QrSettings>(storeId, "timezone", "PUT", { timezone });
 export const resetDisplayKey = (storeId: string) => qrCall<QrSettings>(storeId, "display-key/reset", "POST");

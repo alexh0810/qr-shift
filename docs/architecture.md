@@ -150,6 +150,8 @@ Managers edit clock-in and clock-out times inline on `/reports/[qr_token]`. An e
 
 `attachCorrections` maps the snapshot's correction rows to timesheet rows by timelog id (the row's clock-in and clock-out logs), oldest first. A row with at least one edit shows an Edited badge, a native `<details>` that lists every edit: original and new time, who, when and why. The CSV `Edited` column is `Yes` for shifts with at least one edit and empty otherwise. Tailwind scans `src/features` as well as `src/app` and `src/components`.
 
+Closing a pay period: the **Close period** button sits next to Refresh and appears only when the selected range ends before today (store timezone) and overlaps no closed period. It confirms, posts the range to `/api/manager/[qr_token]/pay-periods` and refetches. Each closed period overlapping the range shows as a banner with who closed it and when. Edits are blocked in the browser before the reason dialog opens when the shift's old or new clock-in or clock-out falls in a closed period (`rowInClosedPeriod`, using the store timezone); the API `period_closed` 409 is the real guard and the same message is shown for it. The snapshot's `pay_periods` and `store.timezone` are optional so the web can deploy before the API: they fall back to no periods and `UTC`. Owners set the store timezone in the QR settings panel on `/admin`, and stores created from the web send the browser's timezone.
+
 ## Deployment
 
 The API ships as a Docker image (`api/Dockerfile`, Node 22, non-root user) to Cloud Run in `europe-west3`, next to Neon in Frankfurt. Cloud Run scales to zero when idle and is capped at 3 instances, which keeps it inside the free tier and under Neon's connection limit. See [operations](operations.md).
