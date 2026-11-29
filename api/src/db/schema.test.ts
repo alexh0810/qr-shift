@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { eq } from "drizzle-orm";
 
 import { createTestDb } from "./test-db.js";
-import { corrections, employees, storeMembers, stores, timelogs } from "./schema.js";
+import { corrections, employees, payPeriods, storeMembers, stores, timelogs } from "./schema.js";
 
 async function seeded() {
   const db = await createTestDb();
@@ -70,4 +70,11 @@ test("corrections reject short reasons and block deleting an audited timelog", a
 
   await db.insert(corrections).values({ id: "c4", ...row, reason: "Forgot to clock" });
   await assert.rejects(db.delete(timelogs).where(eq(timelogs.id, "t1")));
+});
+
+test("pay_periods reject a range that ends before it starts", async () => {
+  const db = await seeded();
+  const row = { store_id: "s1", closed_by: "bob@example.com" };
+  await db.insert(payPeriods).values({ id: "p1", ...row, starts_on: "2026-11-01", ends_on: "2026-11-01" });
+  await assert.rejects(db.insert(payPeriods).values({ id: "p2", ...row, starts_on: "2026-11-02", ends_on: "2026-11-01" }));
 });

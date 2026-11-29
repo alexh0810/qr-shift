@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, doublePrecision, index, integer, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { check, date, doublePrecision, index, integer, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 export const employeeStatus = pgEnum("employee_status", ["active", "archived"]);
 export const timelogType = pgEnum("timelog_type", ["IN", "OUT"]);
@@ -17,6 +17,7 @@ export const stores = pgTable("stores", {
   lat: doublePrecision(),
   lng: doublePrecision(),
   radius_m: integer().notNull().default(150),
+  timezone: text().notNull().default("UTC"),
 });
 
 export const employees = pgTable(
@@ -73,5 +74,21 @@ export const corrections = pgTable(
   (t) => [
     index("corrections_timelog_idx").on(t.timelog_id),
     check("corrections_reason_length", sql`char_length(btrim(${t.reason})) between 3 and 500`),
+  ],
+);
+
+export const payPeriods = pgTable(
+  "pay_periods",
+  {
+    id: text().primaryKey(),
+    store_id: text().notNull().references(() => stores.id),
+    starts_on: date().notNull(),
+    ends_on: date().notNull(),
+    closed_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    closed_by: text().notNull(),
+  },
+  (t) => [
+    index("pay_periods_store_idx").on(t.store_id, t.starts_on),
+    check("pay_periods_range", sql`${t.starts_on} <= ${t.ends_on}`),
   ],
 );

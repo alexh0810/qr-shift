@@ -5,6 +5,7 @@ import type { Db } from "../db/client.js";
 import { stores } from "../db/schema.js";
 import { toQrSettings, updateStoreQr } from "../db/repo.js";
 import { sendError } from "../errors.js";
+import { isValidTimeZone } from "../pay-periods.js";
 import { newSecret } from "../qr.js";
 import { requireRole } from "../roles.js";
 
@@ -54,6 +55,14 @@ export function qrRoutes(app: FastifyInstance, { db }: { db: Db }) {
       return toQrSettings(updated);
     },
   );
+
+  app.put<StoreParams & { Body: { timezone?: unknown } | null }>("/api/admin/stores/:storeId/timezone", owner, async (request, reply) => {
+    const timezone = request.body?.timezone;
+    if (!isValidTimeZone(timezone)) {
+      return sendError(reply, 400, "invalid_timezone", "Pick a valid timezone.");
+    }
+    return toQrSettings(await updateStoreQr(db, request.store!.id, { timezone }));
+  });
 
   app.post<StoreParams>("/api/admin/stores/:storeId/qr/reissue", owner, async (request, reply) => {
     if (request.store!.qr_mode !== "display") {

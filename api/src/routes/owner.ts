@@ -13,6 +13,7 @@ import {
   updateEmployeeForStore,
 } from "../db/repo.js";
 import { sendError } from "../errors.js";
+import { isValidTimeZone } from "../pay-periods.js";
 import { requireRole, requireSession } from "../roles.js";
 
 type StoreParams = { Params: { storeId: string } };
@@ -62,7 +63,7 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
     stores: await getOwnerStoreSummaries(db, request.user!.email),
   }));
 
-  app.post<{ Body: { storeName?: string; employeeNames?: string[] } | null }>(
+  app.post<{ Body: { storeName?: string; employeeNames?: string[]; timezone?: unknown } | null }>(
     "/api/admin/stores",
     { preHandler: requireSession },
     async (request, reply) => {
@@ -71,7 +72,11 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
       if (!storeName || employeeNames.length === 0) {
         return sendError(reply, 400, "invalid_request", "Add a store name and at least one employee.");
       }
-      return createStoreAndEmployees(db, storeName, request.user!.email, employeeNames);
+      const timezone = request.body?.timezone ?? "UTC";
+      if (!isValidTimeZone(timezone)) {
+        return sendError(reply, 400, "invalid_timezone", "Pick a valid timezone.");
+      }
+      return createStoreAndEmployees(db, storeName, request.user!.email, employeeNames, timezone);
     },
   );
 
@@ -139,7 +144,11 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
     }
   });
 
-  app.post("/api/admin/demo-store", { preHandler: requireSession }, async (request) =>
-    createDemoStoreWithTimelogs(db, request.user!.email),
-  );
+  app.post<{ Body: { timezone?: unknown } | null }>("/api/admin/demo-store", { preHandler: requireSession }, async (request, reply) => {
+    const timezone = request.body?.timezone ?? "UTC";
+    if (!isValidTimeZone(timezone)) {
+      return sendError(reply, 400, "invalid_timezone", "Pick a valid timezone.");
+    }
+    return createDemoStoreWithTimelogs(db, request.user!.email, timezone);
+  });
 }

@@ -38,6 +38,7 @@ test("dashboard serializes employee statuses", async () => {
 test("reports GET returns employees and ISO timelogs", async () => {
   const app = buildTestApp(await seededDb());
   const body = (await app.inject({ method: "GET", url: "/api/manager/qr-1/reports", cookies: managerCookie() })).json();
+  assert.equal(body.store.timezone, "UTC");
   assert.equal(body.employees.length, 3);
   assert.equal(body.timelogs[0].timestamp, "2026-04-20T08:00:00.000Z");
 });

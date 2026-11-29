@@ -85,6 +85,7 @@ erDiagram
   employees ||--o{ timelogs : clocks
   stores ||--o{ store_members : grants
   timelogs ||--o{ corrections : "audited by"
+  stores ||--o{ pay_periods : closes
   stores {
     text id PK
     text name
@@ -96,6 +97,7 @@ erDiagram
     float lat "store location, null until configured"
     float lng "store location, null until configured"
     int radius_m "geofence radius in metres, default 150"
+    text timezone "IANA name, default UTC; pay-period dates are read in this zone"
   }
   employees {
     text id PK
@@ -125,6 +127,14 @@ erDiagram
     text changed_by "email of the manager, from the session"
     text reason "3 to 500 chars, enforced by the API and a CHECK"
     timestamptz created_at
+  }
+  pay_periods {
+    text id PK
+    text store_id FK
+    date starts_on "local date in the store timezone"
+    date ends_on "local date, not before starts_on (CHECK)"
+    timestamptz closed_at
+    text closed_by "email of the manager, from the session"
   }
 ```
 
@@ -162,6 +172,7 @@ The API ships as a Docker image (`api/Dockerfile`, Node 22, non-root user) to Cl
 | `invalid_display_key` | 401 | Display QR requested with an unknown store, a printed store, or a missing or wrong `x-display-key` |
 | `invalid_qr_mode` | 400 | Owner set a QR mode other than `display` or `printed` |
 | `invalid_location` | 400 | Owner location outside lat/lng bounds, a half-set pair, or a radius that is not an integer from 25 to 1000 |
+| `invalid_timezone` | 400 | Store creation, demo store or owner timezone change with a name that is not a valid IANA timezone |
 | `qr_required` | 403 | Clock at a display-mode store without a ticket |
 | `qr_expired` | 403 | Display QR older than 60 s or clock ticket older than 120 s, tampered, for another store, or its `w`/`sig` missing or malformed |
 | `unauthenticated` | 401 | No valid session cookie |
