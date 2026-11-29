@@ -166,6 +166,10 @@ The API ships as a Docker image (`api/Dockerfile`, Node 22, non-root user) to Cl
 | `clock_failed` | 400 | Clock action could not be saved |
 | `invalid_range`, `future_correction_not_supported`, `report_correction_failed` | 400 | Report correction rejected |
 | `reason_required`, `reason_too_long` | 400 | Report correction without a usable reason |
+| `invalid_period` | 400 | Close-period dates missing, not real `YYYY-MM-DD` dates, or start after end |
+| `period_not_ended` | 400 | Close-period end date is today or later in the store timezone |
+| `period_overlap` | 409 | Close-period range overlaps an already closed period |
+| `period_closed` | 409 | Report correction touches a timelog whose old or new store-local date is in a closed period |
 | `employee_not_found` | 404 | Employee missing |
 | `employee_store_mismatch`, `duplicate_employee_name`, `invalid_employee_name`, `no_employee_changes`, `employee_create_failed`, `employee_update_failed` | 400 | Employee changes rejected |
 | `not_display_mode` | 400 | Scan ticket requested for a store in printed mode, or an owner reissue or display-key reset on a printed store |
@@ -233,13 +237,35 @@ sequenceDiagram
   participant D as Postgres
   M->>A: POST /api/manager/:qr/reports { times, reason }
   A->>A: requireRole(manager), validate body and reason
-  A->>D: BEGIN, lock employee and timelogs
+  A->>D: BEGIN, lock store row FOR SHARE, load closed periods
+  A->>D: lock employee and timelogs
+  A->>A: reject period_closed if an old or new timestamp is in a closed period
   A->>D: UPDATE timelogs (changed ones), INSERT corrections (one per change)
   D-->>A: COMMIT
   A-->>M: 200 { ok, clockOutLogId }
 ```
 
-The reports snapshot (`GET`) returns the correction history next to the timelogs, and the web attaches it to timesheet rows by timelog id.
+The reports snapshot (`GET`) returns the correction history next to the timelogs, and the web attaches it to timesheet rows by timelog id. It also lists the closed `pay_periods`.
+
+### Close pay period
+
+```mermaid
+sequenceDiagram
+  participant M as Manager browser
+  participant A as API
+  participant D as Postgres
+  M->>A: POST /api/manager/:qr/pay-periods { starts_on, ends_on }
+  A->>A: requireRole(manager), validate dates
+  A->>D: BEGIN, lock store row FOR UPDATE
+  A->>D: reject if ends_on is not before today (store zone), reject overlap
+  A->>D: INSERT pay_periods
+  D-->>A: COMMIT
+  A-->>M: 200 { pay_period }
+```
+
+Close takes the store row `FOR UPDATE` and corrections take it `FOR SHARE`, so a close waits for corrections in flight and later corrections see the new period; no table lock is needed. A period is stored once and never changes ([D18](decisions.md)).
+
+A timestamp belongs to the period that contains its local date in the store timezone (`localDate(instant, store.timezone)`, [D17](decisions.md)), with both ends of the period inclusive. A correction is checked against both the old and the new timestamp of each timelog it touches, so a shift cannot be moved out of or into a closed period. Clock-ins are not checked: they use the server clock, and a period can be closed only after its last day.
 
 ### Location flag
 

@@ -57,10 +57,13 @@ Auth: session cookie plus membership in the store named by `:qr_token`; owners o
 | Method & path | Body | 200 | Errors |
 | --- | --- | --- | --- |
 | `GET /api/manager/:qr_token/dashboard` | — | `{ store, employees: [{ employee, latest_log, status }] }` | 401 · 403 |
-| `GET /api/manager/:qr_token/reports` | — | `{ store, employees, timelogs, corrections }` — `store` includes `timezone` (IANA name); all employees including archived; timelogs oldest first, each with `location_status`; `corrections` holds every audit row of the store (`id`, `timelog_id`, `old_timestamp` (null when the correction added the OUT), `new_timestamp`, `changed_by`, `reason`, `created_at`, ISO times), oldest first; the client filters by report range | 401 · 403 |
-| `POST /api/manager/:qr_token/reports` | `{ employeeId, clockInLogId, clockOutLogId \| null, clockInAt, clockOutAt, reason }` (ISO times; `reason` 3 to 500 characters after trimming) | `{ ok: true, clockOutLogId }` | 401 · 403 · 400 `Invalid report correction.` · 400 `Add a reason of at least 3 characters.` · 400 `Reason must be 500 characters or fewer.` · 400 `Clock-out must be after clock-in.` · 400 `Only completed shifts can be saved right now.` · 400 `QRShift couldn't save that report correction. Try again.` |
+| `GET /api/manager/:qr_token/reports` | — | `{ store, employees, timelogs, corrections, pay_periods }` — `store` includes `timezone` (IANA name); all employees including archived; timelogs oldest first, each with `location_status`; `corrections` holds every audit row of the store (`id`, `timelog_id`, `old_timestamp` (null when the correction added the OUT), `new_timestamp`, `changed_by`, `reason`, `created_at`, ISO times), oldest first; `pay_periods` lists closed periods (`id`, `starts_on`, `ends_on`, `closed_at`, `closed_by`; dates are `YYYY-MM-DD`) ordered by `starts_on`; the client filters by report range | 401 · 403 |
+| `POST /api/manager/:qr_token/reports` | `{ employeeId, clockInLogId, clockOutLogId \| null, clockInAt, clockOutAt, reason }` (ISO times; `reason` 3 to 500 characters after trimming) | `{ ok: true, clockOutLogId }` | 401 · 403 · 400 `Invalid report correction.` · 400 `Add a reason of at least 3 characters.` · 400 `Reason must be 500 characters or fewer.` · 400 `Clock-out must be after clock-in.` · 400 `Only completed shifts can be saved right now.` · 400 `QRShift couldn't save that report correction. Try again.` · 409 `This shift is in a closed pay period.` |
+| `POST /api/manager/:qr_token/pay-periods` | `{ starts_on, ends_on }` (`YYYY-MM-DD`, inclusive store-local dates) | `{ pay_period: { id, starts_on, ends_on, closed_at, closed_by } }` | 401 · 403 · 400 `Pick a valid start and end date.` · 400 `You can close a period only after its last day.` · 409 `This period overlaps a closed pay period.` |
 
 The editor's email comes from the session (a `changedBy` in the body is ignored) and each changed timelog gets one `corrections` row.
+
+Closing a period is final: there is no reopen, edit or delete. A correction is refused when the old or new store-local date of any timelog it touches is inside a closed period ([D18](decisions.md)).
 
 ## Owner routes
 

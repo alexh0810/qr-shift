@@ -122,3 +122,10 @@ Each entry: context, options considered, decision, consequences.
 - **Options:** the viewer's browser timezone; UTC; one IANA timezone per store.
 - **Decision:** `stores.timezone` (IANA name, default `UTC`). The browser's timezone is sent when a store or demo store is created; owners can change it with `PUT /api/admin/stores/:storeId/timezone`. Names are validated with `Intl.DateTimeFormat` (`isValidTimeZone`, at most 64 characters) and `localDate(instant, timeZone)` gives the `YYYY-MM-DD` date.
 - **Consequences:** a shift belongs to the same pay-period date for every viewer. All period checks compare the local date (`YYYY-MM-DD`) of a timestamp in the store zone, which avoids DST and offset math and needs no library. Existing stores get `UTC` rather than a backfilled guess, because a migration would hardcode one user's locale; the owner fixes it in `/admin`. Changing the zone later does not rewrite closed periods, which store dates.
+
+## D18. A pay period exists only once closed; closed periods are final
+
+- **Context:** Payroll is exported from the reports, so a period that was paid out must not change when a manager later corrects a shift. Corrections and closing can run at the same time.
+- **Options:** a draft/closed status on a stored period; a reopen action; closed-only rows with a lock on the store row.
+- **Decision:** A `pay_periods` row exists only when closed (`closed_at`, `closed_by` NOT NULL, `CHECK (starts_on <= ends_on)`); no reopen, edit or delete. Close takes the store row `FOR UPDATE`, checks overlap, inserts. Corrections take the store row `FOR SHARE` and reject when the old or new local date of any touched timelog is inside a closed period (409 `period_closed`). Clock-ins are not checked: they use the server clock and a period can only be closed after its last day.
+- **Consequences:** the shared store-row lock serializes close against corrections without a table lock. Reopen is YAGNI for the course scope; mistakes are fixed in SQL by the owner (documented limit).

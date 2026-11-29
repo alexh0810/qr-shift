@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { eq } from "drizzle-orm";
+
 import { at, seededDb } from "../test-support.js";
 import {
   addManager,
@@ -24,7 +26,7 @@ import {
   toPublicStore,
   updateEmployeeForStore,
 } from "./repo.js";
-import { corrections, timelogs } from "./schema.js";
+import { corrections, payPeriods, stores, timelogs } from "./schema.js";
 import { createTestDb } from "./test-db.js";
 
 test("lists owner store summaries for the owner only, newest first", async () => {
@@ -338,4 +340,22 @@ test("correction rejects another store's clock-in log and writes nothing", async
   assert.equal((await db.select().from(corrections)).length, 0);
   const other = (await db.select().from(timelogs)).find((log) => log.id === "log-x");
   assert.equal(other?.timestamp.toISOString(), "2026-04-20T08:00:00.000Z");
+});
+
+test("closed periods use the store-local date when blocking corrections", async () => {
+  const db = await seededDb();
+  await db.update(stores).set({ timezone: "Europe/Helsinki" }).where(eq(stores.id, "store-1"));
+  await db.insert(payPeriods).values({ id: "pp-1", store_id: "store-1", starts_on: "2026-04-21", ends_on: "2026-04-21", closed_by: "bob@example.com" });
+  await db.insert(timelogs).values([
+    { id: "late-in", employee_id: "emp-2", store_id: "store-1", type: "IN", timestamp: at("2026-04-20T22:30:00Z") },
+    { id: "ok-in", employee_id: "emp-1", store_id: "store-1", type: "IN", timestamp: at("2026-04-20T20:00:00Z") },
+  ]);
+  const base = { qrToken: "qr-1", clockOutLogId: null, reason: "Forgot to clock out", changedBy: "bob@example.com" };
+
+  await assert.rejects(
+    saveReportCorrection(db, { ...base, employeeId: "emp-2", clockInLogId: "late-in", clockInAt: at("2026-04-20T22:30:00Z"), clockOutAt: at("2026-04-20T22:45:00Z") }),
+    { message: "period_closed" },
+  );
+  const allowed = await saveReportCorrection(db, { ...base, employeeId: "emp-1", clockInLogId: "ok-in", clockInAt: at("2026-04-20T20:00:00Z"), clockOutAt: at("2026-04-20T20:45:00Z") });
+  assert.equal(allowed.ok, true);
 });
