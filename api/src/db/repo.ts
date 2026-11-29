@@ -1,11 +1,12 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, getTableColumns, gte, lte } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 import { nanoid } from "nanoid";
 
 import { buildDemoStoreSeed } from "../demo-data.js";
 import type { LocationStatus } from "../location.js";
+import { inClosedPeriod, localDate } from "../pay-periods.js";
 import type { Db } from "./client.js";
-import { corrections, employees, storeMembers, stores, timelogs } from "./schema.js";
+import { corrections, employees, payPeriods, storeMembers, stores, timelogs } from "./schema.js";
 
 export type Store = typeof stores.$inferSelect;
 export type Employee = typeof employees.$inferSelect;
@@ -126,12 +127,51 @@ export async function getReportsSnapshot(db: Db, qrToken: string) {
   if (!store) {
     return null;
   }
-  const [storeEmployees, storeTimelogs, storeCorrections] = await Promise.all([
+  const [storeEmployees, storeTimelogs, storeCorrections, storePayPeriods] = await Promise.all([
     getEmployeesByStoreId(db, store.id),
     getStoreTimelogs(db, store.id),
     getStoreCorrections(db, store.id),
+    getStorePayPeriods(db, store.id),
   ]);
-  return { store: { ...toPublicStore(store), timezone: store.timezone }, employees: storeEmployees, timelogs: storeTimelogs, corrections: storeCorrections };
+  return {
+    store: { ...toPublicStore(store), timezone: store.timezone },
+    employees: storeEmployees,
+    timelogs: storeTimelogs,
+    corrections: storeCorrections,
+    pay_periods: storePayPeriods,
+  };
+}
+
+const { store_id: _storeId, ...payPeriodColumns } = getTableColumns(payPeriods);
+
+export async function getStorePayPeriods(db: Db, storeId: string) {
+  return db.select(payPeriodColumns).from(payPeriods).where(eq(payPeriods.store_id, storeId)).orderBy(asc(payPeriods.starts_on));
+}
+
+export async function closePayPeriod(db: Db, input: { qrToken: string; startsOn: string; endsOn: string; closedBy: string }) {
+  return db.transaction(async (tx) => {
+    // Same row that corrections lock FOR SHARE: a close waits for in-flight corrections and blocks new ones.
+    const [store] = await tx.select().from(stores).where(eq(stores.qr_token, input.qrToken)).for("update");
+    if (!store) {
+      throw new Error("store_not_found");
+    }
+    if (input.endsOn >= localDate(new Date(), store.timezone)) {
+      throw new Error("period_not_ended");
+    }
+    const [overlap] = await tx
+      .select({ id: payPeriods.id })
+      .from(payPeriods)
+      .where(and(eq(payPeriods.store_id, store.id), lte(payPeriods.starts_on, input.endsOn), gte(payPeriods.ends_on, input.startsOn)))
+      .limit(1);
+    if (overlap) {
+      throw new Error("period_overlap");
+    }
+    const [period] = await tx
+      .insert(payPeriods)
+      .values({ id: nanoid(), store_id: store.id, starts_on: input.startsOn, ends_on: input.endsOn, closed_by: input.closedBy })
+      .returning(payPeriodColumns);
+    return period;
+  });
 }
 
 function normalizeEmployeeName(value: string) {
@@ -219,6 +259,14 @@ export async function saveReportCorrection(
   }
 
   return db.transaction(async (tx) => {
+    await tx.select({ id: stores.id }).from(stores).where(eq(stores.id, store.id)).for("share");
+    const closed = await tx.select().from(payPeriods).where(eq(payPeriods.store_id, store.id));
+    const assertOpen = (...instants: Date[]) => {
+      if (inClosedPeriod(closed, instants, store.timezone)) {
+        throw new Error("period_closed");
+      }
+    };
+
     const [employee] = await tx.select().from(employees).where(eq(employees.id, input.employeeId)).for("update");
     if (!employee) {
       throw new Error("employee_not_found");
@@ -244,6 +292,7 @@ export async function saveReportCorrection(
     if (clockIn.employee_id !== input.employeeId || clockIn.store_id !== store.id || clockIn.type !== "IN") {
       throw new Error("invalid_clock_in");
     }
+    assertOpen(clockIn.timestamp, input.clockInAt);
     await moveTimelog(clockIn, input.clockInAt);
 
     let clockOutLogId: string;
@@ -255,9 +304,11 @@ export async function saveReportCorrection(
       if (clockOut.employee_id !== input.employeeId || clockOut.store_id !== store.id || clockOut.type !== "OUT") {
         throw new Error("invalid_clock_out");
       }
+      assertOpen(clockOut.timestamp, input.clockOutAt);
       await moveTimelog(clockOut, input.clockOutAt);
       clockOutLogId = clockOut.id;
     } else {
+      assertOpen(input.clockOutAt);
       clockOutLogId = nanoid();
       await tx.insert(timelogs).values({
         id: clockOutLogId,

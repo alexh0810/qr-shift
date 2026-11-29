@@ -154,3 +154,48 @@ test("reports POST records the session email and the trimmed reason", async () =
   const rows = await db.select().from(corrections);
   assert.deepEqual(rows.map((row) => [row.timelog_id, row.changed_by, row.reason]), [["log-1", "bob@example.com", "Late scan"]]);
 });
+
+const closePeriod = (app: Awaited<ReturnType<typeof buildTestApp>>, payload: object, cookies = managerCookie()) =>
+  app.inject({ method: "POST", url: "/api/manager/qr-1/pay-periods", cookies, payload });
+
+test("manager closes a finished period; invalid, unfinished and overlapping periods are rejected", async () => {
+  const app = buildTestApp(await seededDb());
+  const closed = await closePeriod(app, { starts_on: "2026-04-01", ends_on: "2026-04-15" });
+  assert.equal(closed.statusCode, 200);
+  assert.deepEqual(
+    { ...closed.json().pay_period, id: "x", closed_at: "x" },
+    { id: "x", starts_on: "2026-04-01", ends_on: "2026-04-15", closed_at: "x", closed_by: "bob@example.com" },
+  );
+  for (const payload of [{}, { starts_on: "2026-04-20", ends_on: "2026-04-19" }, { starts_on: "2026-02-30", ends_on: "2026-03-01" }]) {
+    const bad = await closePeriod(app, payload);
+    assert.deepEqual([bad.statusCode, bad.json().error], [400, "invalid_period"]);
+  }
+  const future = await closePeriod(app, { starts_on: "2026-05-01", ends_on: "2099-01-01" });
+  assert.deepEqual([future.statusCode, future.json().error], [400, "period_not_ended"]);
+  const overlap = await closePeriod(app, { starts_on: "2026-04-15", ends_on: "2026-04-30" });
+  assert.deepEqual([overlap.statusCode, overlap.json().error], [409, "period_overlap"]);
+  assert.equal((await closePeriod(app, { starts_on: "2026-04-16", ends_on: "2026-04-30" })).statusCode, 200);
+  assert.equal((await closePeriod(app, { starts_on: "2026-04-01", ends_on: "2026-04-02" }, sessionFor("carol@example.com"))).statusCode, 403);
+
+  const snapshot = (await app.inject({ method: "GET", url: "/api/manager/qr-1/reports", cookies: managerCookie() })).json();
+  assert.deepEqual(snapshot.pay_periods.map((period: { starts_on: string }) => period.starts_on), ["2026-04-01", "2026-04-16"]);
+});
+
+test("corrections touching a closed period get 409 period_closed and change nothing", async () => {
+  const db = await seededDb();
+  const app = buildTestApp(db);
+  const correct = (clockInAt: string, clockOutAt: string) =>
+    app.inject({
+      method: "POST",
+      url: "/api/manager/qr-1/reports",
+      cookies: managerCookie(),
+      payload: { employeeId: "emp-1", clockInLogId: "log-1", clockOutLogId: "log-2", clockInAt, clockOutAt, reason: "Forgot to clock out" },
+    });
+  await closePeriod(app, { starts_on: "2026-04-20", ends_on: "2026-04-20" });
+  const inside = await correct("2026-04-20T09:00:00Z", "2026-04-20T17:00:00Z");
+  assert.deepEqual([inside.statusCode, inside.json().error], [409, "period_closed"]);
+  // Moving the shift out of the closed day still touches it through the old timestamps.
+  const movedOut = await correct("2026-04-22T09:00:00Z", "2026-04-22T17:00:00Z");
+  assert.equal(movedOut.statusCode, 409);
+  assert.equal((await db.select().from(corrections)).length, 0);
+});
