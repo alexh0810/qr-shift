@@ -75,6 +75,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - [API reference](docs/api.md)
 - [Decisions](docs/decisions.md)
 - [Operations](docs/operations.md)
+- [Demo script and QA checklist](docs/demo.md)
 
 ## License
 
