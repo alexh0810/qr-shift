@@ -16,11 +16,13 @@ Requirements: Node 22+, npm 10+, a Firebase project with Authentication enabled 
 
 ```bash
 npm install
-npm run dev -w api   # API on :8080 (needs `DATABASE_URL`, `APP_ORIGIN`, see operations)
+gcloud auth application-default login   # once: credentials for the Firebase Admin SDK
+DATABASE_URL=<postgres url> npm run db:migrate -w api   # once, creates the schema
+APP_ORIGIN=http://localhost:3000 FIREBASE_PROJECT_ID=qr-shift-f2063 DATABASE_URL=<postgres url> npm run dev -w api   # API on :8080, see operations
 npm run dev          # web on http://localhost:3000, forwards /api/* to :8080
 ```
 
-The web app reads `web/.env.local`:
+Tests need no database or Firebase: `npm test` runs migrations on in-memory PGlite. The web app reads these variables from `web/.env.local`:
 
 ```bash
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -34,7 +36,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 | Command | Runs |
 | --- | --- |
 | `npm run dev` | Web dev server |
-| `npm run dev -w api` | API dev server on :8080 (needs `DATABASE_URL`, `APP_ORIGIN`, see [operations](docs/operations.md)) |
+| `npm run dev -w api` | API dev server on :8080 (needs `DATABASE_URL`, `FIREBASE_PROJECT_ID`, `APP_ORIGIN`, see [operations](docs/operations.md)) |
 | `npm run lint` | Lint all workspaces |
 | `npm run typecheck` | Type-check workspaces that define it |
 | `npm test` | Unit tests in all workspaces |
@@ -65,6 +67,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - **Audit trail:** corrections are recorded per timelog with the manager's email, but the history is not editable or exportable on its own (it appears in Reports and as `Edited` in the CSV), and same-day future clock-out drafts are device-local and not audited.
 - **Pay periods:** a closed period cannot be reopened or edited in the app; stores created before pay periods use UTC until the owner sets the timezone in `/admin`; the PDF is the browser's print output, so layout varies slightly between browsers.
 - **Roster visibility:** the employee list is readable with the store's QR token; only clocking is gated.
+- **Tests:** Playwright tests run the browser against mocked API responses; the full journey across web and API is checked by hand with the QA checklist in `docs/demo.md`.
 
 ## Documentation
 

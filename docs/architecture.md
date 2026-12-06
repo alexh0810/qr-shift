@@ -4,12 +4,14 @@ QRShift is a client-server split: a Next.js client, a standalone Fastify API, an
 
 ## Components
 
-| Component | Where |
-| --- | --- |
-| Client | Next.js on Vercel (`web/`), no server code |
-| API | Fastify on Cloud Run (`api/`), serving all `/api/*` routes |
-| Database | PostgreSQL on Neon |
-| Auth | Firebase Authentication session cookies + store roles |
+| Component | Where | Responsibility |
+| --- | --- | --- |
+| Web | Next.js 14 on Vercel (`web/`), no server code | UI, browser-side report and payroll math, the `/api/*` rewrite to the API |
+| API | Fastify 5 on Cloud Run (`api/`) | All `/api/*` routes: validation, roles, QR signing, transactions |
+| Database | PostgreSQL on Neon | Stores, employees, timelogs, members, corrections, pay periods |
+| Auth | Firebase Authentication | Sign-in (email/password, Google); the API verifies ID tokens and issues session cookies |
+
+There is no shared `core` package: payroll and report math run only in the browser, so the server shares no runtime code with the client ([D6](decisions.md)).
 
 ## System overview
 
@@ -41,6 +43,14 @@ sequenceDiagram
   A-->>B: 200 or 403
 ```
 
+### Request lifecycle
+
+1. The browser calls a relative `/api/...` URL on the Vercel origin.
+2. Vercel rewrites `/api/*` to `API_ORIGIN` (Cloud Run); the `__session` cookie stays first-party.
+3. An `onRequest` hook rejects non-GET/HEAD requests whose `Origin` is not `APP_ORIGIN` (403 `forbidden_origin`); body parsing accepts only JSON (415 otherwise).
+4. A route `preHandler` verifies the session cookie with Firebase (`requireSession`); `requireRole` also looks up the caller's role in `store_members` in Neon. Public routes skip both.
+5. The handler runs its queries (a transaction for clock, correction and close) and answers `{ ... }`. Handlers send expected errors as `{ error, message }` with `sendError`; thrown and framework errors go through the global error handler.
+
 ## Security model
 
 **Identity.** Users sign in with Firebase Authentication (email/password or Google). Google sign-in uses a popup only; there is no redirect fallback. The browser posts the Firebase ID token to `POST /api/session`; the API verifies it, requires a verified email, and exchanges it for a Firebase **session cookie** (`__session`, 5 days, `HttpOnly; Secure; SameSite=Strict; Path=/`). Every protected route verifies the cookie with `verifySessionCookie(cookie, true)` (revocation checked), so signing out or disabling an account takes effect immediately. Signing out (`DELETE /api/session`) revokes the user's refresh tokens, which ends their sessions on every device, and then clears the cookie even if revocation fails.
@@ -64,6 +74,8 @@ Direct calls to the `*.run.app` URL carry no session cookie, so they are unauthe
 | `FIREBASE_PROJECT_ID` | API | Firebase project for token and session-cookie verification (`qr-shift-f2063`); credentials come from the runtime service account (Application Default Credentials) |
 | `APP_ORIGIN` | API | The site's origin (`https://…`, no path); state-changing requests from any other origin are refused. The API refuses to start without it |
 | `API_ORIGIN` | Web (Vercel) | Cloud Run URL the `/api/*` rewrite forwards to; required in production and previews, defaults to `http://127.0.0.1:8080` locally |
+| `PORT` | API | Listen port, default `8080` (Cloud Run sets it) |
+| `NODE_ENV` | API | `production` enables request logging and the `Secure` cookie flag |
 | `NEXT_PUBLIC_FIREBASE_API_KEY`, `_AUTH_DOMAIN`, `_PROJECT_ID`, `_APP_ID` | Web | Firebase web SDK config (public values) |
 | `NEXT_PUBLIC_DEMO_BOOKING_URL`, `NEXT_PUBLIC_CONTACT_EMAIL` | Web | Landing page links: demo booking (Calendly) and `mailto:` contact (`web/src/lib/site-config.ts`) |
 
@@ -155,6 +167,23 @@ Printing: **Print / PDF** calls `window.print()`. Tailwind `print:` utilities hi
 `attachCorrections` maps the snapshot's correction rows to timesheet rows by timelog id (the row's clock-in and clock-out logs), oldest first. A row with at least one edit shows an Edited badge, a native `<details>` that lists every edit: original and new time, who, when and why. The CSV `Edited` column is `Yes` for shifts with at least one edit and empty otherwise. Tailwind scans `src/features` as well as `src/app` and `src/components`.
 
 Closing a pay period: the **Close period** button sits next to Refresh and appears only when the selected range ends before today (store timezone) and overlaps no closed period. It confirms, posts the range to `/api/manager/[qr_token]/pay-periods` and refetches. Each closed period overlapping the range shows as a banner with who closed it and when. Edits are blocked in the browser before the reason dialog opens when the shift's old or new clock-in or clock-out falls in a closed period (`rowInClosedPeriod`, using the store timezone); the API `period_closed` 409 is the real guard and the same message is shown for it. The snapshot's `pay_periods` and `store.timezone` are optional so the web can deploy before the API: they fall back to no periods and `UTC`. Owners set the store timezone in the QR settings panel on `/admin`, and stores created from the web send the browser's timezone.
+
+## Cutover (phase 2, finished)
+
+The production switch from the Next.js handlers and Firestore to this API and Postgres was done once ([D7](decisions.md)); the legacy code was deleted in phase 3 and last exists at tag `phase-2`.
+
+```mermaid
+sequenceDiagram
+  participant D as Developer
+  participant N as Neon
+  participant C as Cloud Run
+  participant V as Vercel
+  D->>N: migrate schema, import Firestore data (script at tag phase-2)
+  D->>C: deploy API revision, smoke-test its tagged URL
+  D->>V: set API_ORIGIN, redeploy (Preview first, then production)
+  V->>C: /api/* rewrite now serves all traffic
+  Note over D,V: rollback was unsetting API_ORIGIN; closed in phase 3 (D11)
+```
 
 ## Deployment
 
