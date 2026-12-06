@@ -19,11 +19,7 @@ Every error is `{ "error": "<code>", "message": "<user-facing text>" }`; the cli
 
 ## Request rules
 
-Requests that change state (`POST`, `PATCH`, `DELETE`) must send `Content-Type: application/json` (or no body) and an `Origin` header equal to the site origin; otherwise the API answers 415 `unsupported_media_type` or 403 `forbidden_origin` (`Request not allowed from this origin.`). Browsers send `Origin` automatically.
-
-## Request rules
-
-Requests that change state (`POST`, `PATCH`, `DELETE`) must send `Content-Type: application/json` (or no body) and an `Origin` header equal to the site origin; otherwise the API answers 415 `unsupported_media_type` or 403 `forbidden_origin` (`Request not allowed from this origin.`). Browsers send `Origin` automatically.
+Non-GET/HEAD requests (`POST`, `PUT`, `PATCH`, `DELETE`) must send `Content-Type: application/json` (or no body) and an `Origin` header equal to the site origin; otherwise the API answers 415 `unsupported_media_type` or 403 `forbidden_origin` (`Request not allowed from this origin.`). Browsers send `Origin` automatically.
 
 ## Public routes
 
@@ -77,8 +73,8 @@ Auth: session cookie. Listing and creating stores need only a signed-in user; ev
 | `POST /api/admin/stores/:storeId/employees` | `{ name }` | `{ employee }` | 400 `Enter an employee name.` · 400 `An employee with that name already exists for this store.` · 401 · 403 |
 | `PATCH /api/admin/stores/:storeId/employees/:employeeId` | `{ name?, status?: "active" \| "archived" }` | `{ employee }` | 404 `Employee not found.` · 400 `This employee does not belong to the selected store.` · 400 duplicate / empty name · 400 `No employee changes were provided.` · 401 · 403 |
 | `GET /api/admin/stores/:storeId/members` | — | `{ members: [{ email, role }] }` — owners first | 401 · 403 |
-| `POST /api/admin/stores/:storeId/members` | `{ email }` | `{ member: { email, role: "manager" } }` | 400 `Enter a valid email address.` · 400 `That person already has access to this store.` · 403 |
-| `DELETE /api/admin/stores/:storeId/members/:email` | — | `{ ok: true }` | 404 `No manager with that email.` · 400 `Owners can't be removed.` · 403 |
+| `POST /api/admin/stores/:storeId/members` | `{ email }` | `{ member: { email, role: "manager" } }` | 400 `Enter a valid email address.` · 400 `That person already has access to this store.` · 401 · 403 |
+| `DELETE /api/admin/stores/:storeId/members/:email` | — | `{ ok: true }` | 404 `No manager with that email.` · 400 `Owners can't be removed.` · 401 · 403 |
 | `POST /api/admin/demo-store` | `{ timezone? }` (default `UTC`) | `{ storeId, storeName, qrToken }` — a store with 4 employees and the past 7 days of shifts, one employee still clocked in; the caller becomes owner | 401 · 400 `invalid_timezone` (`Pick a valid timezone.`) |
 
 Employee names are unique per store after trimming, lowercasing and collapsing spaces.

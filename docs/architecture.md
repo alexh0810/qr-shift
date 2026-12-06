@@ -48,8 +48,8 @@ sequenceDiagram
 1. The browser calls a relative `/api/...` URL on the Vercel origin.
 2. Vercel rewrites `/api/*` to `API_ORIGIN` (Cloud Run); the `__session` cookie stays first-party.
 3. An `onRequest` hook rejects non-GET/HEAD requests whose `Origin` is not `APP_ORIGIN` (403 `forbidden_origin`); body parsing accepts only JSON (415 otherwise).
-4. A route `preHandler` (`requireSession` or `requireRole`) verifies the session cookie with Firebase and looks up `store_members` in Neon; public routes skip it.
-5. The handler runs its queries (a transaction for clock, correction and close) and answers `{ ... }` or `{ error, message }` through the global error handler.
+4. A route `preHandler` verifies the session cookie with Firebase (`requireSession`); `requireRole` also looks up the caller's role in `store_members` in Neon. Public routes skip both.
+5. The handler runs its queries (a transaction for clock, correction and close) and answers `{ ... }`. Handlers send expected errors as `{ error, message }` with `sendError`; thrown and framework errors go through the global error handler.
 
 ## Security model
 

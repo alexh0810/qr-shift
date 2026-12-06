@@ -16,14 +16,13 @@ Requirements: Node 22+, npm 10+, a Firebase project with Authentication enabled 
 
 ```bash
 npm install
+gcloud auth application-default login   # once: credentials for the Firebase Admin SDK
 DATABASE_URL=<postgres url> npm run db:migrate -w api   # once, creates the schema
-npm run dev -w api   # API on :8080 (needs `DATABASE_URL`, `FIREBASE_PROJECT_ID`, `APP_ORIGIN`, see operations)
+APP_ORIGIN=http://localhost:3000 FIREBASE_PROJECT_ID=qr-shift-f2063 DATABASE_URL=<postgres url> npm run dev -w api   # API on :8080, see operations
 npm run dev          # web on http://localhost:3000, forwards /api/* to :8080
 ```
 
-Put the web variables below in `web/.env.local`. Tests need no database or Firebase: `npm test` runs migrations on in-memory PGlite.
-
-The web app reads `web/.env.local`:
+Tests need no database or Firebase: `npm test` runs migrations on in-memory PGlite. The web app reads these variables from `web/.env.local`:
 
 ```bash
 NEXT_PUBLIC_FIREBASE_API_KEY=
@@ -37,7 +36,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 | Command | Runs |
 | --- | --- |
 | `npm run dev` | Web dev server |
-| `npm run dev -w api` | API dev server on :8080 (needs `DATABASE_URL`, `APP_ORIGIN`, see [operations](docs/operations.md)) |
+| `npm run dev -w api` | API dev server on :8080 (needs `DATABASE_URL`, `FIREBASE_PROJECT_ID`, `APP_ORIGIN`, see [operations](docs/operations.md)) |
 | `npm run lint` | Lint all workspaces |
 | `npm run typecheck` | Type-check workspaces that define it |
 | `npm test` | Unit tests in all workspaces |
