@@ -136,3 +136,10 @@ Each entry: context, options considered, decision, consequences.
 - **Options:** a server-side PDF renderer; a client PDF library; a print stylesheet.
 - **Decision:** PDF = `window.print()` button plus Tailwind `print:` utilities: navigation, filters and buttons hidden, time inputs render as plain text, `@page` margin. The browser's Save as PDF is the export.
 - **Consequences:** no dependency and no server work. Layout varies slightly between browsers, and the closed-period banners print with the report.
+
+## D20. Playwright e2e stays browser-only; the full journey is covered per step and by hand
+
+- **Context:** The spec's end-to-end journey is: owner signs in, creates a store, opens display mode, an employee clocks in via the display QR, a 61-second-old QR is rejected, a manager corrects a shift with a reason, the Edited badge shows, the period is closed, and the CSV totals match the dashboard. It crosses web, API, database and Firebase Auth.
+- **Options:** a full-stack e2e that runs the API on PGlite with a test-only Firebase bypass (about 3 h; adds an auth path that must never reach production); browser-only Playwright with mocked `/api/**` plus API `inject` tests and a manual checklist.
+- **Decision:** Playwright e2e stays browser-only with mocked `/api/**`. Each step of the journey is covered by API `inject` tests, and the whole journey is run by hand on production with the QA checklist in `docs/demo.md`.
+- **Consequences:** no automated test runs web and API together, so a contract mismatch between them is caught only by the manual checklist; the gap is listed in the README Known limits. The API has no test-only auth path that could leak into production.

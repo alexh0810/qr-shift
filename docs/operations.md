@@ -168,6 +168,10 @@ gcloud run services update-traffic qrshift-api --region europe-west3 --to-revisi
 ```
 Migrations are forward-only; a rollback that needs schema changes is a new migration.
 
+## Firestore import
+
+Removed in phase 3. The import script and the Firestore code last exist at tag `phase-2` (`git checkout phase-2`); the data in Firestore is untouched but unused.
+
 ## Health check
 
 `curl https://<service-url>/api/health` → `{"status":"ok"}` means the API is up and can query Neon.
@@ -181,6 +185,6 @@ Checked 2026-12-06 with `npm audit --omit=dev`. Non-breaking fixes are applied (
 | `next` | critical | Fix needs Next.js 16 (a major upgrade); 14.2.35 is the latest 14.x. Not reachable: no `middleware.ts`, no `next/image`, no `next/script`, no Server Actions, no `app/api` route handlers, no Pages Router, no CSP nonces. Hosted on Vercel, not self-hosted. Still in use and not assessed individually: App Router React Server Components (the advisories about RSC denial of service and cache poisoning) and the `/api/*` rewrite in `web/next.config.mjs`, whose destination host comes from the `API_ORIGIN` env var and only the path is request-controlled. |
 | `postcss` (nested in `next`) | high | Fix needs the same Next.js 16 upgrade. Build-time only: it processes the repo's own CSS, and no untrusted CSS or source maps reach it. |
 | `firebase`, `@firebase/firestore`, `@firebase/firestore-compat`, `@grpc/grpc-js` (web) | high | `npm audit` offers only a downgrade to `firebase@9.14.0`, so the fix needs a major `firebase` release that moves off `@grpc/grpc-js` 1.9.x. Not reachable: the web app imports only `firebase/app` and `firebase/auth`; Firestore and gRPC are never imported. |
-| `firebase-admin`, `@google-cloud/firestore`, `@google-cloud/storage`, `google-gax`, `retry-request`, `teeny-request`, `uuid` (api) | moderate | Fix needs `firebase-admin` 14 (a major upgrade). Not reachable: the API imports only `firebase-admin/app` and `firebase-admin/auth` to verify ID tokens; Firestore and Storage are never imported. |
+| `firebase-admin`, `@google-cloud/firestore`, `@google-cloud/storage`, `google-gax`, `retry-request`, `teeny-request`, `uuid` (api) | moderate | Fix needs `firebase-admin` 14 (a major upgrade). Not reachable: the API imports only `firebase-admin/app` and `firebase-admin/auth` to verify ID tokens and manage session cookies; Firestore and Storage are never imported. |
 
 Re-run before any release; a major upgrade of Next.js is the main open item.
