@@ -295,10 +295,14 @@ function AdminConsole() {
       .split("\n")
       .map((name) => name.trim())
       .filter(Boolean);
-    const managerEmails = managerEmailsInput
-      .split("\n")
-      .map((email) => email.trim())
-      .filter(Boolean);
+    const managerEmails = Array.from(
+      new Set(
+        managerEmailsInput
+          .split("\n")
+          .map((email) => email.trim().toLowerCase())
+          .filter(Boolean),
+      ),
+    );
     const normalizedStoreName = normalizeStoreName(storeName);
     const matches = ownerStores.filter((store) => normalizeStoreName(store.name) === normalizedStoreName);
 
