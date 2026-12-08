@@ -146,8 +146,8 @@ export default function ScanPage({ params }: { params: { qr_token: string } }) {
 
   return (
     <div className="min-h-screen bg-background px-4 py-5 pb-12">
-      <div className="mx-auto flex max-w-md flex-col gap-4">
-        <header className="overflow-hidden rounded-[var(--radius-panel)] border border-border-strong bg-surface shadow-[var(--shadow-panel)]">
+      <div className="mx-auto flex max-w-md flex-col gap-4 lg:grid lg:max-w-4xl lg:grid-cols-2 lg:items-start lg:gap-6 lg:[&>:not(header)]:col-start-2">
+        <header className="lg:row-span-3 overflow-hidden rounded-[var(--radius-panel)] border border-border-strong bg-surface shadow-[var(--shadow-panel)]">
           <div className="px-5 py-5">
             <div className="flex items-start justify-between gap-3">
               <BrandMark />
