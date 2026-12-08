@@ -161,7 +161,7 @@ function DashboardWorkspace({ qrToken }: { qrToken: string }) {
           }
         />
 
-        <div className="grid gap-5 lg:grid-cols-2">
+        <div className="grid gap-5 xl:grid-cols-2">
           <ShiftStatusPanel
             title="On Shift"
             emptyMessage="No one is currently clocked in."

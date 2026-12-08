@@ -68,7 +68,7 @@ export function ManagerWorkspaceShell({
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-2 py-3 sm:px-6 sm:py-8 lg:px-8 lg:py-10">
         <div
           data-testid="workspace-frame"
-          className={`overflow-hidden rounded-[28px] border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_78%,var(--color-surface))] shadow-[var(--shadow-panel)] sm:rounded-[32px] print:border-0 print:shadow-none ${frameClassName}`.trim()}
+          className={`overflow-clip rounded-[28px] border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_78%,var(--color-surface))] shadow-[var(--shadow-panel)] sm:rounded-[32px] print:border-0 print:shadow-none ${frameClassName}`.trim()}
         >
           <div className="qr-grid-accent border-b border-surfacestroke px-4 py-4 sm:px-6 sm:py-5 print:hidden">
             <div className="flex flex-col gap-4">
@@ -96,9 +96,10 @@ export function ManagerWorkspaceShell({
 
           <div className={hasNavigation ? "lg:grid lg:grid-cols-[220px_minmax(0,1fr)] print:block" : undefined}>
             {hasNavigation ? (
+            <div className="lg:border-r lg:border-surfacestroke print:hidden">
             <nav
               aria-label="Manager navigation"
-              className="flex flex-wrap gap-2 px-4 pt-4 sm:px-6 lg:flex-col lg:flex-nowrap lg:self-start lg:border-r lg:border-surfacestroke lg:px-4 lg:py-6 print:hidden"
+              className="flex flex-wrap gap-2 px-4 pt-4 sm:px-6 lg:sticky lg:top-6 lg:flex-col lg:flex-nowrap lg:px-4 lg:py-6"
             >
               {resolvedNavItems.map((item) => {
                 const matchedConfig = navConfig.find((entry) => entry.label === item.label);
@@ -121,6 +122,7 @@ export function ManagerWorkspaceShell({
                 );
               })}
             </nav>
+            </div>
             ) : null}
             <main className={`px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 ${contentClassName}`.trim()}>
               {children}
