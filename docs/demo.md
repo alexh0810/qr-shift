@@ -22,7 +22,7 @@ Run on https://qr-shift-six.vercel.app with a demo store. Tick each; note the da
 | 1 | Sign in with email/password and with **Continue with Google** | Lands on `/admin`; **Sign out** works |
 | 2 | Create a store from `/admin`, optionally listing manager emails (**Create store and generate QR**) | Store listed; its timezone equals the browser's |
 | 3 | In **Manage roster**: add an employee (**Add employee**), rename one (edit the name, press **Save**) and **Archive** one | Archived employee hidden on scan, kept in Reports |
-| 4 | **Add manager** by email; sign in as that manager | Manager sees dashboard and reports; `/admin` lists only stores they own, so no QR settings |
+| 4 | **Add manager** by email; sign in as that manager at `/stores` | Manager signs in at `/stores` (**Sign in** on the home page) and sees their store with **Dashboard** and **Reports**; `/admin` lists only stores they own |
 | 5 | Printed mode: scan on a real phone, clock in and out | Status flips; dashboard shows IN then OUT |
 | 6 | Printed mode with location denied | Clock-in works; Reports flag shows "Location unavailable at clock time" |
 | 7 | Display mode: scan the live QR on a real phone | Clock-in works |
