@@ -30,7 +30,7 @@ test("Manage roster opens the store page with roster, managers and QR settings",
   await page.getByRole("link", { name: "Manage roster" }).click();
   await expect(page).toHaveURL(/\/admin\/stores\/s1$/);
   await expect(page.getByRole("heading", { name: "Main Cafe" })).toBeVisible();
-  await expect(page.locator('input[type="text"]').nth(1)).toHaveValue("Ana");
+  await expect(page.getByLabel("Name for Ana")).toHaveValue("Ana");
   await expect(page.getByText("owner@example.com")).toBeVisible();
 
   await page.getByPlaceholder("Add employee name").fill("Bo");
@@ -39,4 +39,19 @@ test("Manage roster opens the store page with roster, managers and QR settings",
 
   await page.getByRole("link", { name: "All stores" }).click();
   await expect(page).toHaveURL(/\/admin$/);
+});
+
+test("a store the owner cannot access shows the error and a way back", async ({ page }) => {
+  await page.context().route("**/api/**", async (route) => {
+    const { pathname } = new URL(route.request().url());
+    if (pathname === "/api/me") {
+      await route.fulfill({ json: { email: "owner@example.com", stores: [{ ...store, role: "owner" }] } });
+    } else {
+      await route.fulfill({ status: 403, json: { error: "forbidden", message: "You don't have access to this store." } });
+    }
+  });
+
+  await page.goto("/admin/stores/s1");
+  await expect(page.getByRole("alert").filter({ hasText: "You don't have access to this store." }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "All stores" }).first()).toBeVisible();
 });

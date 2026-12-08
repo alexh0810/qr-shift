@@ -177,6 +177,7 @@ function StoreDetail() {
               value={newEmployeeName}
               onChange={(event) => setNewEmployeeName(event.target.value)}
               placeholder="Add employee name"
+              aria-label="New employee name"
               className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <button
@@ -219,6 +220,7 @@ function StoreDetail() {
                           <input
                             type="text"
                             value={employeeNameDrafts[employee.id] ?? employee.name}
+                            aria-label={`Name for ${employee.name}`}
                             onChange={(event) => handleEmployeeDraftChange(employee.id, event.target.value)}
                             className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                           />

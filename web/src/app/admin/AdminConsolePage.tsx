@@ -704,7 +704,7 @@ function AdminConsole() {
                             <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
                               <Link
                                 href={`/admin/stores/${store.id}`}
-                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                               >
                                 <Users className="h-4 w-4" />
                                 Manage roster
@@ -712,7 +712,7 @@ function AdminConsole() {
                               <button
                                 type="button"
                                 onClick={() => handleExistingStoreDownload(store)}
-                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
                               >
                                 <Download className="h-4 w-4" />
                                 Download QR
