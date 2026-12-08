@@ -31,6 +31,7 @@ import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
 import { WorkspaceStatCard } from "@/components/manager/WorkspaceStatCard";
 import {
   createDemoStore,
+  addStoreManager,
   createStore,
   getOwnerStores,
   logout,
@@ -42,11 +43,13 @@ type PreviewTone = "created" | "demo";
 type PreviewStatus = {
   tone: PreviewTone;
   title: string;
+  notes?: string[];
 };
 
 type PendingDuplicate = {
   storeName: string;
   employeeNames: string[];
+  managerEmails: string[];
   matches: OwnerStoreSummary[];
 };
 
@@ -106,6 +109,7 @@ export default function AdminConsolePage() {
 function AdminConsole() {
   const [storeName, setStoreName] = useState("");
   const [employeesInput, setEmployeesInput] = useState("");
+  const [managerEmailsInput, setManagerEmailsInput] = useState("");
   const [registryQuery, setRegistryQuery] = useState("");
   const [loading, setLoading] = useState(false);
   const [storeCreationError, setStoreCreationError] = useState("");
@@ -125,6 +129,7 @@ function AdminConsole() {
   const clearForm = () => {
     setStoreName("");
     setEmployeesInput("");
+    setManagerEmailsInput("");
     setPendingDuplicate(null);
     setStoreCreationError("");
     setDemoStoreError("");
@@ -248,6 +253,14 @@ function AdminConsole() {
 
     try {
       const result = await createStore(payload.storeName, payload.employeeNames);
+      const failures: string[] = [];
+      for (const email of payload.managerEmails) {
+        try {
+          await addStoreManager(result.storeId, email);
+        } catch (error) {
+          failures.push(`${email}: ${error instanceof Error ? error.message : "Couldn't add this manager."}`);
+        }
+      }
       handleCreateSuccess(
         {
           id: result.storeId,
@@ -258,6 +271,7 @@ function AdminConsole() {
         {
           tone: "created",
           title: "Store created",
+          notes: failures,
         },
       );
     } catch (error) {
@@ -281,6 +295,10 @@ function AdminConsole() {
       .split("\n")
       .map((name) => name.trim())
       .filter(Boolean);
+    const managerEmails = managerEmailsInput
+      .split("\n")
+      .map((email) => email.trim())
+      .filter(Boolean);
     const normalizedStoreName = normalizeStoreName(storeName);
     const matches = ownerStores.filter((store) => normalizeStoreName(store.name) === normalizedStoreName);
 
@@ -288,6 +306,7 @@ function AdminConsole() {
       setPendingDuplicate({
         storeName: storeName.trim(),
         employeeNames,
+        managerEmails,
         matches,
       });
       setStoreCreationError("");
@@ -298,6 +317,7 @@ function AdminConsole() {
     await submitStoreCreation({
       storeName: storeName.trim(),
       employeeNames,
+      managerEmails,
     });
   };
 
@@ -436,6 +456,21 @@ function AdminConsole() {
                   />
                 </label>
 
+                <label className="block space-y-2">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Manager emails (optional)</span>
+                  <textarea
+                    value={managerEmailsInput}
+                    onChange={(event) => {
+                      setManagerEmailsInput(event.target.value);
+                      setPendingDuplicate(null);
+                    }}
+                    placeholder="mia@example.com"
+                    rows={3}
+                    className="w-full rounded-[14px] border border-surfacestroke bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                  />
+                  <span className="block text-xs text-text-muted">They can sign in to see the dashboard and reports.</span>
+                </label>
+
                 {pendingDuplicate ? (
                   <div className="rounded-[16px] border border-primary/20 bg-primary/5 px-4 py-4 text-sm text-foreground">
                     <div className="flex items-start gap-3">
@@ -477,6 +512,7 @@ function AdminConsole() {
                               void submitStoreCreation({
                                 storeName: pendingDuplicate.storeName,
                                 employeeNames: pendingDuplicate.employeeNames,
+                                managerEmails: pendingDuplicate.managerEmails,
                               });
                             }}
                             className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
@@ -546,7 +582,19 @@ function AdminConsole() {
                 <div className={`mb-5 rounded-[14px] border px-4 py-4 ${statusAccentClass}`}>
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className={`mt-0.5 h-5 w-5 shrink-0 ${statusIconClass}`} />
-                    <h3 className="text-base font-bold text-foreground">{previewStatus.title}</h3>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-bold text-foreground">{previewStatus.title}</h3>
+                      {previewStatus.notes?.length ? (
+                        <div className="mt-2 text-sm text-foreground">
+                          <p>Some managers weren&apos;t added:</p>
+                          <ul className="list-disc pl-5">
+                            {previewStatus.notes.map((note) => (
+                              <li key={note} className="break-words">{note}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
               ) : null}
