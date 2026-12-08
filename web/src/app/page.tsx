@@ -74,15 +74,20 @@ export default function Home() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-5 sm:px-8 lg:px-10">
           <BrandMark />
           <div className="flex items-center gap-2">
-            <Link href="/stores" className="inline-flex min-h-[42px] items-center rounded-full border border-surfacestroke bg-surface px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-foreground hover:border-primary">Sign in</Link>
-          <a
-            href={siteConfig.DEMO_BOOKING_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-primary bg-primary px-5 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:bg-primary-dark"
-          >
-            Book Demo
-          </a>
+            <Link
+              href="/stores"
+              className="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-full border border-surfacestroke bg-surface px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-foreground hover:border-primary sm:px-5 sm:tracking-[0.2em]"
+            >
+              Sign in
+            </Link>
+            <a
+              href={siteConfig.DEMO_BOOKING_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-full border border-primary bg-primary px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-white transition-colors hover:bg-primary-dark sm:px-5 sm:tracking-[0.2em]"
+            >
+              Book Demo
+            </a>
           </div>
         </div>
       </header>
