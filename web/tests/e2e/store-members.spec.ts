@@ -32,7 +32,7 @@ test("owner adds and removes a manager", async ({ page }) => {
   });
 
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Manage roster" }).click();
+  await page.getByRole("link", { name: "Manage roster" }).click();
   await expect(page.getByText("owner@example.com")).toBeVisible();
 
   await page.getByLabel("Manager email").fill("mia@example.com");

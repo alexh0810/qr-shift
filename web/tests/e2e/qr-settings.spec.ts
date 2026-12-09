@@ -42,7 +42,7 @@ test("owner switches to display mode, sets location and resets the link", async 
   });
 
   await page.goto("/admin");
-  await page.getByRole("button", { name: "Manage roster" }).click();
+  await page.getByRole("link", { name: "Manage roster" }).click();
   await expect(page.getByRole("button", { name: "Printed QR" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Display link")).toHaveCount(0);
 

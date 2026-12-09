@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { format } from "date-fns";
+import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
-  Archive,
   AlertCircle,
   Building2,
   Check,
@@ -24,22 +24,18 @@ import {
 } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
+import { ErrorNotice } from "@/components/ErrorNotice";
 import { BrandMark } from "@/components/BrandMark";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
 import { WorkspaceStatCard } from "@/components/manager/WorkspaceStatCard";
-import QrSettingsPanel from "@/components/QrSettingsPanel";
-import StoreMembersPanel from "@/components/StoreMembersPanel";
 import {
   createDemoStore,
   createStore,
-  createStoreEmployee,
-  getOwnerStoreRoster,
   getOwnerStores,
   logout,
-  updateStoreEmployee,
 } from "@/lib/client-api";
-import { Employee, OwnerStoreSummary } from "@/types";
+import { OwnerStoreSummary } from "@/types";
 
 type PreviewTone = "created" | "demo";
 
@@ -52,11 +48,6 @@ type PendingDuplicate = {
   storeName: string;
   employeeNames: string[];
   matches: OwnerStoreSummary[];
-};
-
-type StoreRoster = {
-  store: OwnerStoreSummary;
-  employees: Employee[];
 };
 
 function normalizeStoreName(value: string) {
@@ -89,22 +80,6 @@ function formatTokenPreview(token: string) {
   }
 
   return `${token.slice(0, 5)}...${token.slice(-4)}`;
-}
-
-function ErrorNotice({ message, className = "" }: { message: string; className?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <div
-      role="alert"
-      className={`flex items-start gap-3 rounded-[14px] border border-[color:rgba(214,69,69,0.28)] bg-[color:rgba(214,69,69,0.08)] px-4 py-3 text-sm text-foreground ${className}`.trim()}
-    >
-      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[color:#d64545]" />
-      <p>{message}</p>
-    </div>
-  );
 }
 
 function PanelIcon({ icon: Icon, tone = "primary" }: { icon: LucideIcon; tone?: "primary" | "demo" }) {
@@ -142,15 +117,6 @@ function AdminConsole() {
   const [previewStatus, setPreviewStatus] = useState<PreviewStatus | null>(null);
   const [pendingDuplicate, setPendingDuplicate] = useState<PendingDuplicate | null>(null);
   const [pendingDownloadStore, setPendingDownloadStore] = useState<OwnerStoreSummary | null>(null);
-  const [expandedStoreId, setExpandedStoreId] = useState<string | null>(null);
-  const [storeRoster, setStoreRoster] = useState<StoreRoster | null>(null);
-  const [rosterLoading, setRosterLoading] = useState(false);
-  const [rosterError, setRosterError] = useState("");
-  const [rosterActionKey, setRosterActionKey] = useState<string | null>(null);
-  const [rosterActionError, setRosterActionError] = useState("");
-  const [newEmployeeName, setNewEmployeeName] = useState("");
-  const [employeeNameDrafts, setEmployeeNameDrafts] = useState<Record<string, string>>({});
-  const [pendingArchiveEmployeeId, setPendingArchiveEmployeeId] = useState<string | null>(null);
   const [copiedTokenStoreId, setCopiedTokenStoreId] = useState<string | null>(null);
 
   const previewQrRef = useRef<SVGSVGElement>(null);
@@ -275,125 +241,6 @@ function AdminConsole() {
     clearForm();
   };
 
-  const resetRosterState = () => {
-    setExpandedStoreId(null);
-    setStoreRoster(null);
-    setRosterError("");
-    setRosterActionError("");
-    setRosterActionKey(null);
-    setNewEmployeeName("");
-    setEmployeeNameDrafts({});
-    setPendingArchiveEmployeeId(null);
-  };
-
-  const applyStoreRoster = (roster: StoreRoster) => {
-    setStoreRoster(roster);
-    setEmployeeNameDrafts(
-      Object.fromEntries(
-        roster.employees
-          .filter((employee) => employee.status !== "archived")
-          .map((employee) => [employee.id, employee.name]),
-      ),
-    );
-  };
-
-  const loadStoreRoster = async (storeId: string) => {
-    setRosterLoading(true);
-    setRosterError("");
-    setRosterActionError("");
-
-    try {
-      const roster = await getOwnerStoreRoster(storeId);
-      setExpandedStoreId(storeId);
-      applyStoreRoster(roster);
-      setNewEmployeeName("");
-      setPendingArchiveEmployeeId(null);
-    } catch (error) {
-      setRosterError(
-        error instanceof Error ? error.message : "QRShift couldn't load this store roster right now.",
-      );
-    } finally {
-      setRosterLoading(false);
-    }
-  };
-
-  const handleToggleRoster = (storeId: string) => {
-    if (expandedStoreId === storeId) {
-      resetRosterState();
-      return;
-    }
-
-    void loadStoreRoster(storeId);
-  };
-
-  const handleEmployeeDraftChange = (employeeId: string, value: string) => {
-    setEmployeeNameDrafts((current) => ({
-      ...current,
-      [employeeId]: value,
-    }));
-  };
-
-  const handleAddEmployee = async (storeId: string) => {
-    if (!newEmployeeName.trim()) {
-      setRosterActionError("Enter an employee name.");
-      return;
-    }
-
-    setRosterActionKey(`add:${storeId}`);
-    setRosterActionError("");
-
-    try {
-      await createStoreEmployee(storeId, newEmployeeName.trim());
-      setNewEmployeeName("");
-      await loadStoreRoster(storeId);
-    } catch (error) {
-      setRosterActionError(
-        error instanceof Error ? error.message : "QRShift couldn't add that employee. Try again.",
-      );
-    } finally {
-      setRosterActionKey(null);
-    }
-  };
-
-  const handleRenameEmployee = async (storeId: string, employeeId: string) => {
-    const nextName = employeeNameDrafts[employeeId]?.trim() ?? "";
-    if (!nextName) {
-      setRosterActionError("Enter an employee name.");
-      return;
-    }
-
-    setRosterActionKey(`rename:${employeeId}`);
-    setRosterActionError("");
-
-    try {
-      await updateStoreEmployee(storeId, employeeId, { name: nextName });
-      await loadStoreRoster(storeId);
-    } catch (error) {
-      setRosterActionError(
-        error instanceof Error ? error.message : "QRShift couldn't rename that employee. Try again.",
-      );
-    } finally {
-      setRosterActionKey(null);
-    }
-  };
-
-  const handleArchiveEmployee = async (storeId: string, employeeId: string) => {
-    setRosterActionKey(`archive:${employeeId}`);
-    setRosterActionError("");
-
-    try {
-      await updateStoreEmployee(storeId, employeeId, { status: "archived" });
-      setPendingArchiveEmployeeId(null);
-      await loadStoreRoster(storeId);
-    } catch (error) {
-      setRosterActionError(
-        error instanceof Error ? error.message : "QRShift couldn't archive that employee. Try again.",
-      );
-    } finally {
-      setRosterActionKey(null);
-    }
-  };
-
   const submitStoreCreation = async (payload: Omit<PendingDuplicate, "matches">) => {
     setStoreCreationError("");
     setDemoStoreError("");
@@ -503,10 +350,6 @@ function AdminConsole() {
   const latestStoreLabel = latestStore ? latestStore.name : "None yet";
   const latestCreatedLabel = latestStore ? format(latestStore.created_at, "MMM d, yyyy") : "No store yet";
   const previewScanUrl = previewStore ? buildScanUrl(previewStore.qr_token) : "";
-  const activeRosterEmployees =
-    storeRoster?.employees.filter((employee) => employee.status !== "archived") ?? [];
-  const archivedRosterCount =
-    storeRoster?.employees.filter((employee) => employee.status === "archived").length ?? 0;
   const statusAccentClass =
     previewStatus?.tone === "demo"
       ? "border-[color:rgba(201,133,18,0.26)] bg-[color:rgba(201,133,18,0.08)]"
@@ -766,7 +609,7 @@ function AdminConsole() {
             <WorkspacePanel
               eyebrow="Store registry"
               title="Your stores"
-              description="Manage each roster, its managers and QR settings, or download the QR sheet again."
+              description="Open a store to manage its roster, managers and QR settings, or download the QR sheet again."
               className="min-w-0 lg:col-span-12"
               headerActions={
                 <>
@@ -859,22 +702,17 @@ function AdminConsole() {
                               ) : null}
                             </div>
                             <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
-                              <button
-                                type="button"
-                                onClick={() => handleToggleRoster(store.id)}
-                                className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] border px-4 text-sm font-bold transition ${
-                                  expandedStoreId === store.id
-                                    ? "border-primary bg-primary text-white"
-                                    : "border-surfacestroke bg-surface text-foreground hover:border-primary hover:text-primary"
-                                }`}
+                              <Link
+                                href={`/admin/stores/${store.id}`}
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                               >
                                 <Users className="h-4 w-4" />
-                                {expandedStoreId === store.id ? "Close roster" : "Manage roster"}
-                              </button>
+                                Manage roster
+                              </Link>
                               <button
                                 type="button"
                                 onClick={() => handleExistingStoreDownload(store)}
-                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
                               >
                                 <Download className="h-4 w-4" />
                                 Download QR
@@ -882,152 +720,6 @@ function AdminConsole() {
                             </div>
                           </div>
 
-                          {expandedStoreId === store.id ? (
-                            <div className="mt-4 rounded-[16px] border border-surfacestroke bg-surface px-4 py-4">
-                              <div className="flex flex-col gap-2 border-b border-surfacestroke pb-4 sm:flex-row sm:items-start sm:justify-between">
-                                <div>
-                                  <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">
-                                    Active roster
-                                  </p>
-                                  <p className="mt-1 text-base font-bold text-foreground">{store.name}</p>
-                                  <p className="mt-1 font-mono text-xs font-semibold text-text-muted">
-                                    {formatTokenPreview(store.qr_token)}
-                                  </p>
-                                </div>
-                                {archivedRosterCount > 0 ? (
-                                  <span className="inline-flex min-h-[32px] items-center rounded-full border border-surfacestroke bg-background px-3 py-1 text-xs font-semibold text-text-muted">
-                                    {archivedRosterCount} archived hidden from scan
-                                  </span>
-                                ) : null}
-                              </div>
-
-                              <ErrorNotice message={rosterError} className="mt-4" />
-
-                              <ErrorNotice message={rosterActionError} className="mt-4" />
-
-                              <div className="mt-4 flex flex-col gap-3 rounded-[14px] border border-surfacestroke bg-background px-4 py-4 sm:flex-row">
-                                <input
-                                  type="text"
-                                  value={newEmployeeName}
-                                  onChange={(event) => setNewEmployeeName(event.target.value)}
-                                  placeholder="Add employee name"
-                                  className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                />
-                                <button
-                                  type="button"
-                                  onClick={() => void handleAddEmployee(store.id)}
-                                  disabled={rosterLoading || rosterActionKey === `add:${store.id}`}
-                                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
-                                >
-                                  {rosterActionKey === `add:${store.id}` ? (
-                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                  ) : (
-                                    <PlusCircle className="h-4 w-4" />
-                                  )}
-                                  Add employee
-                                </button>
-                              </div>
-
-                              <StoreMembersPanel storeId={store.id} />
-                              <QrSettingsPanel storeId={store.id} />
-
-                              <div className="mt-4">
-                                {rosterLoading ? (
-                                  <div className="flex min-h-[120px] items-center justify-center rounded-[14px] border border-dashed border-surfacestroke bg-background px-4">
-                                    <div className="flex items-center gap-3 text-sm font-medium text-text-muted">
-                                      <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                                      Loading roster...
-                                    </div>
-                                  </div>
-                                ) : activeRosterEmployees.length > 0 ? (
-                                  <div className="space-y-3">
-                                    {activeRosterEmployees.map((employee) => {
-                                      const isArchiveConfirming = pendingArchiveEmployeeId === employee.id;
-                                      const renameActionKey = `rename:${employee.id}`;
-                                      const archiveActionKey = `archive:${employee.id}`;
-
-                                      return (
-                                        <div
-                                          key={employee.id}
-                                          className="rounded-[14px] border border-surfacestroke bg-background px-4 py-4"
-                                        >
-                                          <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-                                            <div className="min-w-0 flex-1">
-                                              <input
-                                                type="text"
-                                                value={employeeNameDrafts[employee.id] ?? employee.name}
-                                                onChange={(event) =>
-                                                  handleEmployeeDraftChange(employee.id, event.target.value)
-                                                }
-                                                className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
-                                              />
-                                            </div>
-                                            <div className="flex flex-wrap gap-2">
-                                              <button
-                                                type="button"
-                                                onClick={() => void handleRenameEmployee(store.id, employee.id)}
-                                                disabled={rosterActionKey === archiveActionKey}
-                                                className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
-                                              >
-                                                {rosterActionKey === renameActionKey ? (
-                                                  <Loader2 className="h-4 w-4 animate-spin" />
-                                                ) : (
-                                                  <Check className="h-4 w-4" />
-                                                )}
-                                                Save
-                                              </button>
-
-                                              {isArchiveConfirming ? (
-                                                <>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => void handleArchiveEmployee(store.id, employee.id)}
-                                                    disabled={rosterActionKey === renameActionKey}
-                                                    className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] bg-[color:#d64545] px-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
-                                                  >
-                                                    {rosterActionKey === archiveActionKey ? (
-                                                      <Loader2 className="h-4 w-4 animate-spin" />
-                                                    ) : (
-                                                      <Archive className="h-4 w-4" />
-                                                    )}
-                                                    Confirm archive
-                                                  </button>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => setPendingArchiveEmployeeId(null)}
-                                                    className="inline-flex min-h-[40px] items-center justify-center rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
-                                                  >
-                                                    Cancel
-                                                  </button>
-                                                </>
-                                              ) : (
-                                                <button
-                                                  type="button"
-                                                  onClick={() => setPendingArchiveEmployeeId(employee.id)}
-                                                  disabled={rosterActionKey === renameActionKey}
-                                                  className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-[12px] border border-[color:rgba(214,69,69,0.24)] bg-[color:rgba(214,69,69,0.06)] px-3 text-sm font-bold text-[color:#b93a3a] transition hover:bg-[color:rgba(214,69,69,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
-                                                >
-                                                  <Archive className="h-4 w-4" />
-                                                  Archive
-                                                </button>
-                                              )}
-                                            </div>
-                                          </div>
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                ) : (
-                                  <div className="rounded-[14px] border border-dashed border-surfacestroke bg-background px-4 py-8 text-center">
-                                    <p className="text-sm font-semibold text-foreground">No active employees</p>
-                                    <p className="mt-2 text-sm text-text-muted">
-                                      Add a new employee above to keep this location ready for scanning.
-                                    </p>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          ) : null}
                           </div>
                         );
                       })}
