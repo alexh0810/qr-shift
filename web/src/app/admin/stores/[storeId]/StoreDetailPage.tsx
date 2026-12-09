@@ -13,6 +13,7 @@ import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
 import QrSettingsPanel from "@/components/QrSettingsPanel";
 import StoreMembersPanel from "@/components/StoreMembersPanel";
 import { createStoreEmployee, getOwnerStoreRoster, updateStoreEmployee } from "@/lib/client-api";
+import type { MeDto } from "@/lib/api-types";
 import { Employee, OwnerStoreSummary } from "@/types";
 
 type StoreRoster = {
@@ -20,16 +21,18 @@ type StoreRoster = {
   employees: Employee[];
 };
 
+type ManagerView = { qrToken: string; stores: MeDto["stores"] };
+
 export default function StoreDetailPage() {
+  const { storeId } = useParams<{ storeId: string }>();
   return (
     <AuthGuard>
-      <StoreDetail />
+      <StoreDetail storeId={storeId} />
     </AuthGuard>
   );
 }
 
-function StoreDetail() {
-  const { storeId } = useParams<{ storeId: string }>();
+export function StoreDetail({ storeId, managerView }: { storeId: string; managerView?: ManagerView }) {
   const [storeRoster, setStoreRoster] = useState<StoreRoster | null>(null);
   const [rosterLoading, setRosterLoading] = useState(false);
   const [rosterError, setRosterError] = useState("");
@@ -150,13 +153,17 @@ function StoreDetail() {
 
   return (
     <ManagerWorkspaceShell
-      workspaceLabel="Admin console"
-      workspaceName={store?.name ?? "Store"}
-      navItems={adminNavItems("stores")}
+      {...(managerView
+        ? { qrToken: managerView.qrToken, currentPath: `/roster/${managerView.qrToken}` as const, stores: managerView.stores }
+        : { workspaceLabel: "Admin console", workspaceName: store?.name ?? "Store", navItems: adminNavItems("stores") })}
     >
-      <h1 className="font-display text-2xl font-bold text-foreground">{store?.name ?? "Store"}</h1>
+      <h1 className="font-display text-2xl font-semibold text-foreground sm:text-[1.75rem]">
+        {managerView ? "Roster" : (store?.name ?? "Store")}
+      </h1>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start">
+      <div
+        className={`mt-4 grid gap-4 lg:items-start ${managerView ? "max-w-3xl" : "lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]"}`}
+      >
         <WorkspacePanel
           eyebrow="Roster"
           title="Employees"
@@ -293,18 +300,20 @@ function StoreDetail() {
 
           {rosterError ? (
             <Link
-              href="/admin"
+              href={managerView ? "/stores" : "/admin"}
               className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
             >
-              All stores
+              {managerView ? "My stores" : "All stores"}
             </Link>
           ) : null}
         </WorkspacePanel>
 
-        <div className="space-y-4">
-          <StoreMembersPanel storeId={storeId} />
-          <QrSettingsPanel storeId={storeId} />
-        </div>
+        {managerView ? null : (
+          <div className="space-y-4">
+            <StoreMembersPanel storeId={storeId} />
+            <QrSettingsPanel storeId={storeId} />
+          </div>
+        )}
       </div>
     </ManagerWorkspaceShell>
   );

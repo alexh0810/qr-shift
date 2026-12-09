@@ -18,8 +18,9 @@ function MyStores({ me }: { me: MeDto }) {
 
   return (
     <ManagerWorkspaceShell
-      workspaceLabel="Signed in as"
+      workspaceLabel="Store admin"
       workspaceName={me.email}
+      navItems={[{ label: "My stores", href: "/stores", active: true }]}
       utilitySlot={
         <>
           {isOwner ? (
@@ -73,6 +74,9 @@ function MyStores({ me }: { me: MeDto }) {
                 </Link>
                 <Link href={`/reports/${store.qr_token}`} className={buttonClass}>
                   Reports
+                </Link>
+                <Link href={`/roster/${store.qr_token}`} className={buttonClass}>
+                  Roster
                 </Link>
                 {store.role === "owner" ? (
                   <Link href={`/admin/stores/${store.id}`} className={buttonClass}>

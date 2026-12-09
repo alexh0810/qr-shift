@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
+import type { MeDto } from "@/lib/api-types";
 import { ManagerWorkspaceHeader } from "@/components/manager/ManagerWorkspaceHeader";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { ShiftStatusPanel } from "@/components/manager/ShiftStatusPanel";
@@ -21,12 +22,12 @@ import { DashboardEmployeeStatus, PublicStore } from "@/types";
 export default function DashboardPage({ params }: { params: { qr_token: string } }) {
   return (
     <AuthGuard qrToken={params.qr_token}>
-      <DashboardWorkspace qrToken={params.qr_token} />
+      {(me) => <DashboardWorkspace qrToken={params.qr_token} stores={me.stores} />}
     </AuthGuard>
   );
 }
 
-function DashboardWorkspace({ qrToken }: { qrToken: string }) {
+function DashboardWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto["stores"] }) {
   const [store, setStore] = useState<PublicStore | null>(null);
   const [employees, setEmployees] = useState<DashboardEmployeeStatus[]>([]);
   const [loading, setLoading] = useState(true);
@@ -121,7 +122,7 @@ function DashboardWorkspace({ qrToken }: { qrToken: string }) {
   });
 
   return (
-    <ManagerWorkspaceShell qrToken={qrToken} currentPath={`/dashboard/${qrToken}`}>
+    <ManagerWorkspaceShell qrToken={qrToken} currentPath={`/dashboard/${qrToken}`} stores={stores}>
       <div className="space-y-5 px-0">
         <ManagerWorkspaceHeader
           eyebrow="Dashboard"

@@ -5,6 +5,7 @@ import { endOfDay, endOfWeek, format, parseISO, startOfDay, startOfWeek } from "
 import { AlertTriangle, Download, Loader2, LogOut, Printer, RefreshCw } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
+import type { MeDto } from "@/lib/api-types";
 import { ManagerWorkspaceHeader } from "@/components/manager/ManagerWorkspaceHeader";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
@@ -37,12 +38,12 @@ import { Correction, Employee, PayPeriod, PublicStore, Timelog } from "@/types";
 export default function ReportsPage({ params }: { params: { qr_token: string } }) {
   return (
     <AuthGuard qrToken={params.qr_token}>
-      <ReportsWorkspace qrToken={params.qr_token} />
+      {(me) => <ReportsWorkspace qrToken={params.qr_token} stores={me.stores} />}
     </AuthGuard>
   );
 }
 
-function ReportsWorkspace({ qrToken }: { qrToken: string }) {
+function ReportsWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto["stores"] }) {
   const defaultStartDate = startOfWeek(new Date(), { weekStartsOn: 1 });
   const defaultEndDate = endOfWeek(new Date(), { weekStartsOn: 1 });
 
@@ -343,7 +344,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
   }
 
   return (
-    <ManagerWorkspaceShell qrToken={qrToken} currentPath={`/reports/${qrToken}`}>
+    <ManagerWorkspaceShell qrToken={qrToken} currentPath={`/reports/${qrToken}`} stores={stores}>
       <div className="space-y-5 px-0" {...(pendingRow ? ({ inert: "" } as object) : {})}>
         <ManagerWorkspaceHeader
           eyebrow="Reports"
