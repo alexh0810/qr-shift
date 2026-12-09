@@ -42,7 +42,7 @@ export function ShiftStatusPanel({
       headerActions={
         <div
           className={`flex items-center justify-center ${
-            compact ? "h-8 w-8 rounded-[12px]" : "h-9 w-9 rounded-[14px]"
+            compact ? "h-8 w-8 rounded-lg" : "h-9 w-9 rounded-lg"
           } ${
             isActivePanel ? "bg-success/12 text-success" : "bg-background text-text-muted"
           }`}
@@ -73,7 +73,7 @@ export function ShiftStatusPanel({
               <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={`flex shrink-0 items-center justify-center border ${
-                    compact ? "h-9 w-9 rounded-[12px]" : "h-9 w-9 rounded-[12px] sm:h-11 sm:w-11 sm:rounded-[16px]"
+                    compact ? "h-9 w-9 rounded-lg" : "h-9 w-9 rounded-lg sm:h-11 sm:w-11 sm:rounded-lg"
                   } ${
                     item.tone === "active"
                       ? "border-success/15 bg-success/10"

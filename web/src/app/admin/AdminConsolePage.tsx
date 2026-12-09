@@ -93,7 +93,7 @@ function PanelIcon({ icon: Icon, tone = "primary" }: { icon: LucideIcon; tone?: 
       : "border-surfacestroke bg-background text-primary";
 
   return (
-    <div className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] border ${toneClass}`}>
+    <div className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${toneClass}`}>
       <Icon className="h-5 w-5" />
     </div>
   );
@@ -388,7 +388,7 @@ function AdminConsole() {
         workspaceName="Stores and QR codes"
         utilitySlot={
           <>
-            <Link href="/stores" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background">
+            <Link href="/stores" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background">
               <LayoutGrid className="h-4 w-4" />
               <span>My stores</span>
             </Link>
@@ -402,7 +402,7 @@ function AdminConsole() {
                 }
                 window.location.reload();
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
             >
               <LogOut className="h-4 w-4" />
               <span>Sign out</span>
@@ -438,7 +438,7 @@ function AdminConsole() {
             >
               <form onSubmit={handleSubmit} className="space-y-4">
                 <label className="block space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Store Name</span>
+                  <span className="text-xs font-medium text-text-muted">Store Name</span>
                   <input
                     required
                     type="text"
@@ -448,12 +448,12 @@ function AdminConsole() {
                       setPendingDuplicate(null);
                     }}
                     placeholder="Downtown Coffee"
-                    className="h-12 w-full rounded-[14px] border border-surfacestroke bg-background px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="h-12 w-full rounded-lg border border-surfacestroke bg-background px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
                 <label className="block space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Employee Roster</span>
+                  <span className="text-xs font-medium text-text-muted">Employee Roster</span>
                   <textarea
                     required
                     value={employeesInput}
@@ -463,12 +463,12 @@ function AdminConsole() {
                     }}
                     placeholder={"Alice\nBob\nCharlie"}
                     rows={6}
-                    className="w-full rounded-[14px] border border-surfacestroke bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border border-surfacestroke bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                 </label>
 
                 <label className="block space-y-2">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Manager emails (optional)</span>
+                  <span className="text-xs font-medium text-text-muted">Manager emails (optional)</span>
                   <textarea
                     value={managerEmailsInput}
                     onChange={(event) => {
@@ -477,13 +477,13 @@ function AdminConsole() {
                     }}
                     placeholder="mia@example.com"
                     rows={3}
-                    className="w-full rounded-[14px] border border-surfacestroke bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-lg border border-surfacestroke bg-background px-4 py-3 text-sm font-medium text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                   />
                   <span className="block text-xs text-text-muted">They can sign in to see the dashboard and reports.</span>
                 </label>
 
                 {pendingDuplicate ? (
-                  <div className="rounded-[16px] border border-primary/20 bg-primary/5 px-4 py-4 text-sm text-foreground">
+                  <div className="rounded-lg border border-primary/20 bg-primary/5 px-4 py-4 text-sm text-foreground">
                     <div className="flex items-start gap-3">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                       <div className="space-y-3">
@@ -492,7 +492,7 @@ function AdminConsole() {
                           {pendingDuplicate.matches.map((store) => (
                             <div
                               key={store.id}
-                              className="flex items-center justify-between gap-3 rounded-[12px] border border-primary/15 bg-white px-3 py-3"
+                              className="flex items-center justify-between gap-3 rounded-lg border border-primary/15 bg-white px-3 py-3"
                             >
                               <div className="min-w-0">
                                 <p className="truncate font-semibold text-foreground">{store.name}</p>
@@ -503,7 +503,7 @@ function AdminConsole() {
                               <button
                                 type="button"
                                 onClick={() => handleExistingStoreDownload(store)}
-                                className="inline-flex min-h-[36px] items-center justify-center gap-2 rounded-[10px] border border-surfacestroke bg-background px-3 text-xs font-bold text-foreground transition hover:border-primary hover:text-primary"
+                                className="inline-flex min-h-[36px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-3 text-xs font-bold text-foreground transition hover:border-primary hover:text-primary"
                               >
                                 <Download className="h-3.5 w-3.5" />
                                 Re-download
@@ -526,7 +526,7 @@ function AdminConsole() {
                                 managerEmails: pendingDuplicate.managerEmails,
                               });
                             }}
-                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
                           >
                             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
                             Create duplicate anyway
@@ -534,7 +534,7 @@ function AdminConsole() {
                           <button
                             type="button"
                             onClick={() => setPendingDuplicate(null)}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                           >
                             Keep editing
                           </button>
@@ -549,7 +549,7 @@ function AdminConsole() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                  className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <PlusCircle className="h-5 w-5" />}
                   Create store and generate QR
@@ -559,7 +559,7 @@ function AdminConsole() {
               <div className="mt-5 border-t border-surfacestroke pt-5">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Quick Demo</p>
+                    <p className="text-xs font-medium text-text-muted">Quick Demo</p>
                     <h3 className="mt-1 text-base font-bold text-foreground">Seed a walkthrough-ready example</h3>
                     <p className="mt-2 max-w-xl text-sm text-text-muted">
                       Need a realistic store fast? Create a demo location with sample employees and timelogs using the same output flow.
@@ -574,7 +574,7 @@ function AdminConsole() {
                   type="button"
                   onClick={handleCreateDemoStore}
                   disabled={loading}
-                  className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[14px] border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <FlaskConical className="h-5 w-5" />}
                   Create demo store
@@ -590,7 +590,7 @@ function AdminConsole() {
               className="min-w-0 lg:col-span-5"
             >
               {previewStatus ? (
-                <div className={`mb-5 rounded-[14px] border px-4 py-4 ${statusAccentClass}`}>
+                <div className={`mb-5 rounded-lg border px-4 py-4 ${statusAccentClass}`}>
                   <div className="flex items-start gap-3">
                     <CheckCircle2 className={`mt-0.5 h-5 w-5 shrink-0 ${statusIconClass}`} />
                     <div className="min-w-0">
@@ -613,7 +613,7 @@ function AdminConsole() {
               <div className="qr-grid-accent flex min-h-[320px] flex-col items-center justify-center rounded-[var(--radius-panel)] border border-surfacestroke bg-background p-6 text-center">
                 {previewStore ? (
                   <>
-                    <div className="rounded-[20px] border border-border-strong bg-white p-5 shadow-[var(--shadow-panel)]">
+                    <div className="rounded-xl border border-border-strong bg-white p-5 shadow-[var(--shadow-panel)]">
                       <QRCodeSVG
                         value={previewScanUrl}
                         size={224}
@@ -634,8 +634,8 @@ function AdminConsole() {
 
               {previewStore ? (
                 <div className="mt-5 space-y-4">
-                  <div className="rounded-[14px] border border-surfacestroke bg-background px-4 py-4">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Scan URL</p>
+                  <div className="rounded-lg border border-surfacestroke bg-background px-4 py-4">
+                    <p className="text-xs font-medium text-text-muted">Scan URL</p>
                     <p className="mt-2 break-all font-mono text-sm font-semibold text-foreground">{previewScanUrl}</p>
                   </div>
 
@@ -643,7 +643,7 @@ function AdminConsole() {
                     <button
                       type="button"
                       onClick={downloadPreviewQr}
-                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[14px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
+                      className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
                     >
                       <Download className="h-5 w-5" />
                       Download printable QR
@@ -655,7 +655,7 @@ function AdminConsole() {
                         setPreviewStatus(null);
                         setPendingDownloadStore(null);
                       }}
-                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+                      className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                     >
                       <RefreshCcw className="h-4 w-4" />
                       Clear preview
@@ -672,7 +672,7 @@ function AdminConsole() {
               className="min-w-0 lg:col-span-12"
               headerActions={
                 <>
-                  <label className="flex min-h-[44px] items-center gap-3 rounded-[14px] border border-surfacestroke bg-background px-4 text-sm text-text-muted sm:min-w-[260px]">
+                  <label className="flex min-h-[44px] items-center gap-3 rounded-lg border border-surfacestroke bg-background px-4 text-sm text-text-muted sm:min-w-[260px]">
                     <Search className="h-4 w-4 text-primary" />
                     <input
                       value={registryQuery}
@@ -685,7 +685,7 @@ function AdminConsole() {
                     type="button"
                     onClick={() => void loadOwnerStores()}
                     disabled={storesLoading}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[14px] border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
                   >
                     <RefreshCcw className={`h-4 w-4 ${storesLoading ? "animate-spin" : ""}`} />
                     Refresh
@@ -695,7 +695,7 @@ function AdminConsole() {
             >
               <ErrorNotice message={storesError} className="mb-4" />
 
-              <div className="hidden border-b border-surfacestroke px-4 pb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted lg:grid lg:grid-cols-[minmax(0,1fr)_130px_150px_320px] lg:gap-4">
+              <div className="hidden border-b border-surfacestroke px-4 pb-3 text-xs font-medium text-text-muted lg:grid lg:grid-cols-[minmax(0,1fr)_130px_150px_320px] lg:gap-4">
                 <span>Store</span>
                 <span>Created</span>
                 <span>Token</span>
@@ -705,7 +705,7 @@ function AdminConsole() {
               <div className="pt-4">
                 <div>
                   {storesLoading && ownerStores.length === 0 ? (
-                    <div className="flex min-h-[240px] items-center justify-center rounded-[18px] border border-dashed border-surfacestroke bg-background px-4">
+                    <div className="flex min-h-[240px] items-center justify-center rounded-lg border border-dashed border-surfacestroke bg-background px-4">
                       <div className="flex items-center gap-3 text-sm font-medium text-text-muted">
                         <Loader2 className="h-5 w-5 animate-spin text-primary" />
                         Loading the registry...
@@ -719,14 +719,14 @@ function AdminConsole() {
                         return (
                           <div
                             key={store.id}
-                            className="rounded-[16px] border border-surfacestroke bg-background px-4 py-4 transition hover:border-primary/40 hover:bg-[color:rgba(36,92,255,0.03)]"
+                            className="rounded-lg border border-surfacestroke bg-background px-4 py-4 transition hover:border-primary/40 hover:bg-[color:rgba(36,92,255,0.03)]"
                           >
                           <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_130px_150px_320px] lg:items-center lg:gap-4">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2">
                                 <p className="truncate text-base font-bold text-foreground">{store.name}</p>
                                 {isDemoStore(store) ? (
-                                  <span className="rounded-full border border-[color:rgba(201,133,18,0.24)] bg-[color:rgba(201,133,18,0.10)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[color:#8f6610]">
+                                  <span className="rounded-full border border-[color:rgba(201,133,18,0.24)] bg-[color:rgba(201,133,18,0.10)] px-2 py-1 text-xs font-medium text-[color:#8f6610]">
                                     Demo
                                   </span>
                                 ) : null}
@@ -747,7 +747,7 @@ function AdminConsole() {
                                 <button
                                   type="button"
                                   onClick={() => void handleCopyToken(store.id, store.qr_token)}
-                                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] border border-surfacestroke bg-surface text-text-muted transition hover:border-primary hover:text-primary"
+                                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surfacestroke bg-surface text-text-muted transition hover:border-primary hover:text-primary"
                                   aria-label={`Copy token for ${store.name}`}
                                   title={isTokenCopied ? "Copied" : "Copy token"}
                                 >
@@ -755,7 +755,7 @@ function AdminConsole() {
                                 </button>
                               </div>
                               {isTokenCopied ? (
-                                <p className="mt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-primary">
+                                <p className="mt-1 text-xs font-medium text-primary">
                                   Copied
                                 </p>
                               ) : null}
@@ -763,7 +763,7 @@ function AdminConsole() {
                             <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
                               <Link
                                 href={`/admin/stores/${store.id}`}
-                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                               >
                                 <Users className="h-4 w-4" />
                                 Manage roster
@@ -771,7 +771,7 @@ function AdminConsole() {
                               <button
                                 type="button"
                                 onClick={() => handleExistingStoreDownload(store)}
-                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110"
                               >
                                 <Download className="h-4 w-4" />
                                 Download QR
@@ -784,7 +784,7 @@ function AdminConsole() {
                       })}
                     </div>
                   ) : (
-                    <div className="flex min-h-[240px] flex-col items-center justify-center rounded-[18px] border border-dashed border-surfacestroke bg-background px-4 text-center">
+                    <div className="flex min-h-[240px] flex-col items-center justify-center rounded-lg border border-dashed border-surfacestroke bg-background px-4 text-center">
                       <Search className="h-8 w-8 text-primary/70" />
                       <p className="mt-4 text-base font-bold text-foreground">
                         {registryQuery ? "No matching stores found" : "No stores created yet"}

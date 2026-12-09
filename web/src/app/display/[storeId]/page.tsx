@@ -89,7 +89,7 @@ export default function DisplayPage({ params }: { params: { storeId: string } })
           <>
             <h1 className="mt-6 font-display text-2xl font-bold tracking-[-0.04em] text-foreground">{qr.store_name}</h1>
             <p className="mt-1 text-sm font-medium text-text-muted">Scan with your phone to clock in or out</p>
-            <div className="mt-6 rounded-[20px] bg-white p-4">
+            <div className="mt-6 rounded-xl bg-white p-4">
               <QRCodeSVG value={scanUrl} size={qrSize} level="M" title={`Clock-in QR code for ${qr.store_name}`} />
             </div>
             {retrying}

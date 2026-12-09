@@ -151,7 +151,7 @@ export default function ScanPage({ params }: { params: { qr_token: string } }) {
           <div className="px-5 py-5">
             <div className="flex items-start justify-between gap-3">
               <BrandMark />
-              <div className="qr-grid-accent flex h-11 w-11 shrink-0 items-center justify-center rounded-[16px] border border-surfacestroke bg-background text-primary">
+              <div className="qr-grid-accent flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surfacestroke bg-background text-primary">
                 <QrCode className="h-5 w-5" />
               </div>
             </div>
@@ -169,7 +169,7 @@ export default function ScanPage({ params }: { params: { qr_token: string } }) {
         {!selectedEmployee && error ? (
           <div
             aria-live="polite"
-            className="rounded-[20px] border border-error/20 bg-error/10 px-4 py-4 text-sm font-medium text-error"
+            className="rounded-xl border border-error/20 bg-error/10 px-4 py-4 text-sm font-medium text-error"
           >
             <div className="flex items-start gap-3">
               <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" />
@@ -218,7 +218,7 @@ export default function ScanPage({ params }: { params: { qr_token: string } }) {
           </div>
         ) : (
           <section className="flex flex-col gap-3">
-            <div className="rounded-[20px] border border-surfacestroke bg-surface px-4 py-4 shadow-[var(--shadow-panel)]">
+            <div className="rounded-xl border border-surfacestroke bg-surface px-4 py-4 shadow-[var(--shadow-panel)]">
               <p className="text-sm font-medium text-foreground">Choose your name.</p>
             </div>
             {employees.map((entry) => (

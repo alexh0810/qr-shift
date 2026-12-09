@@ -35,7 +35,7 @@ export function ReasonDialog({ onConfirm, onCancel }: ReasonDialogProps) {
             onCancel();
           }
         }}
-        className="w-full max-w-md space-y-4 rounded-[24px] border border-surfacestroke bg-surface p-5"
+        className="w-full max-w-md space-y-4 rounded-xl border border-surfacestroke bg-surface p-5"
       >
         <h2 id="reason-title" className="text-lg font-bold text-foreground">
           Why are you changing this shift?
@@ -51,7 +51,7 @@ export function ReasonDialog({ onConfirm, onCancel }: ReasonDialogProps) {
             onChange={(event) => setReason(event.target.value)}
             aria-invalid={touched && !!error}
             aria-describedby={touched && error ? "correction-reason-error" : undefined}
-            className="min-h-[44px] rounded-[16px] border border-surfacestroke bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+            className="min-h-[44px] rounded-lg border border-surfacestroke bg-background px-3 py-2 text-sm outline-none focus:border-primary"
           />
           {touched && error ? (
             <p id="correction-reason-error" role="alert" className="text-sm font-semibold text-error">
@@ -60,10 +60,10 @@ export function ReasonDialog({ onConfirm, onCancel }: ReasonDialogProps) {
           ) : null}
         </div>
         <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="min-h-[44px] rounded-[16px] border border-surfacestroke px-4 text-sm font-semibold">
+          <button type="button" onClick={onCancel} className="min-h-[44px] rounded-lg border border-surfacestroke px-4 text-sm font-semibold">
             Cancel
           </button>
-          <button type="submit" className="min-h-[44px] rounded-[16px] bg-primary px-4 text-sm font-semibold text-white">
+          <button type="submit" className="min-h-[44px] rounded-lg bg-primary px-4 text-sm font-semibold text-white">
             Save change
           </button>
         </div>

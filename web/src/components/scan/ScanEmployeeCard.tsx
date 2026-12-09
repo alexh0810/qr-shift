@@ -28,7 +28,7 @@ export function ScanEmployeeCard({ entry, onSelect }: ScanEmployeeCardProps) {
       className="group flex min-h-[112px] w-full items-center justify-between rounded-[var(--radius-panel)] border border-border-strong bg-surface px-5 py-4 text-left shadow-[var(--shadow-panel)] transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.98]"
     >
       <div className="flex min-w-0 items-center gap-4">
-        <div className="qr-grid-accent flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] border border-border-strong bg-background text-lg font-bold text-foreground">
+        <div className="qr-grid-accent flex h-16 w-16 shrink-0 items-center justify-center rounded-xl border border-border-strong bg-background text-lg font-bold text-foreground">
           {getInitials(entry.employee.name)}
         </div>
 

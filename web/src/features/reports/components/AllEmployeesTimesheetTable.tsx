@@ -23,8 +23,8 @@ interface AllEmployeesTimesheetTableProps {
 
 function rowStatusClassName(row: TimesheetRow): string {
   return row.shiftState === "autoClosed"
-    ? "text-[11px] font-bold uppercase tracking-[0.18em] text-error"
-    : "text-[11px] font-bold uppercase tracking-[0.18em] text-primary";
+    ? "text-xs font-medium text-error"
+    : "text-xs font-medium text-primary";
 }
 
 export function AllEmployeesTimesheetTable({
@@ -39,12 +39,12 @@ export function AllEmployeesTimesheetTable({
     <WorkspacePanel
       title="Timesheet"
       bodyClassName="p-0"
-      className={isPhoneWidth ? "rounded-[24px]" : ""}
+      className={isPhoneWidth ? "rounded-xl" : ""}
     >
       {isPhoneWidth ? (
         <div className="space-y-4 p-3 sm:p-5">
           {!hasReports ? (
-            <div className="rounded-[22px] border border-dashed border-surfacestroke bg-background px-4 py-10 text-center text-sm font-medium text-text-muted">
+            <div className="rounded-xl border border-dashed border-surfacestroke bg-background px-4 py-10 text-center text-sm font-medium text-text-muted">
               {emptyMessage}
             </div>
           ) : (
@@ -53,12 +53,12 @@ export function AllEmployeesTimesheetTable({
                 key={report.employee.id}
                 className="space-y-3"
               >
-                <div className="flex items-start justify-between gap-3 rounded-[18px] border border-surfacestroke bg-background px-4 py-4">
+                <div className="flex items-start justify-between gap-3 rounded-lg border border-surfacestroke bg-background px-4 py-4">
                   <div>
                     <p className="font-bold text-foreground">{report.name}</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                    <p className="text-xs font-medium text-text-muted">
                       Total
                     </p>
                     <p className="mt-1 font-mono-brand font-bold text-foreground">
@@ -68,18 +68,18 @@ export function AllEmployeesTimesheetTable({
                 </div>
 
                 {report.timesheetRows.length === 0 ? (
-                  <p className="rounded-[18px] border border-dashed border-surfacestroke px-4 py-4 text-sm font-medium text-text-muted">
+                  <p className="rounded-lg border border-dashed border-surfacestroke px-4 py-4 text-sm font-medium text-text-muted">
                     No shifts logged in this period.
                   </p>
                 ) : (
                   report.timesheetRows.map((row, index) => (
                     <article
                       key={`${row.employeeId}-${row.date}-${row.clockIn}-${index}`}
-                      className="space-y-4 rounded-[18px] border border-surfacestroke bg-background px-4 py-4"
+                      className="space-y-4 rounded-lg border border-surfacestroke bg-background px-4 py-4"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                          <p className="text-xs font-medium text-text-muted">
                             Date
                           </p>
                           <div className="mt-1 font-semibold text-foreground">
@@ -89,7 +89,7 @@ export function AllEmployeesTimesheetTable({
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                          <p className="text-xs font-medium text-text-muted">
                             Duration
                           </p>
                           <p className="mt-1 font-mono-brand font-semibold text-foreground">
@@ -100,24 +100,24 @@ export function AllEmployeesTimesheetTable({
 
                       <div className="grid gap-3">
                         <label className="grid gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                          <span className="text-xs font-medium text-text-muted">
                             Clock In
                           </span>
                           <EditableTimeInput
                             value={row.clockIn}
                             onCommit={(value) => onTimeChange(report.employee.id, index, "clockIn", value)}
-                            className="min-h-[44px] w-full rounded-[16px] border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
+                            className="min-h-[44px] w-full rounded-lg border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
                           />
                         </label>
 
                         <label className="grid gap-2">
-                          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                          <span className="text-xs font-medium text-text-muted">
                             Clock Out
                           </span>
                           <EditableTimeInput
                             value={row.clockOut}
                             onCommit={(value) => onTimeChange(report.employee.id, index, "clockOut", value)}
-                            className="min-h-[44px] w-full rounded-[16px] border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
+                            className="min-h-[44px] w-full rounded-lg border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
                           />
                         </label>
                       </div>
@@ -132,9 +132,9 @@ export function AllEmployeesTimesheetTable({
                 )}
 
                 {report.timesheetRows.length > 0 ? (
-                  <div className="flex items-center justify-between gap-3 rounded-[18px] border border-surfacestroke bg-background px-4 py-4">
+                  <div className="flex items-center justify-between gap-3 rounded-lg border border-surfacestroke bg-background px-4 py-4">
                     <div>
-                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+                      <p className="text-xs font-medium text-text-muted">
                         Total
                       </p>
                       <p className="mt-1 font-semibold text-foreground">{report.name}</p>
@@ -153,19 +153,19 @@ export function AllEmployeesTimesheetTable({
           <table className="min-w-[720px] w-full border-collapse text-left">
             <thead>
               <tr className="border-y border-surfacestroke bg-background">
-                <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted md:px-6">
+                <th className="px-5 py-4 text-xs font-medium text-text-muted md:px-6">
                   Name
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted md:px-6">
+                <th className="px-5 py-4 text-xs font-medium text-text-muted md:px-6">
                   Date
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted md:px-6">
+                <th className="px-5 py-4 text-xs font-medium text-text-muted md:px-6">
                   Clock In
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted md:px-6">
+                <th className="px-5 py-4 text-xs font-medium text-text-muted md:px-6">
                   Clock Out
                 </th>
-                <th className="px-5 py-4 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted md:px-6">
+                <th className="px-5 py-4 text-xs font-medium text-text-muted md:px-6">
                   Duration
                 </th>
               </tr>
@@ -207,14 +207,14 @@ export function AllEmployeesTimesheetTable({
                         <EditableTimeInput
                           value={row.clockIn}
                           onCommit={(value) => onTimeChange(report.employee.id, index, "clockIn", value)}
-                          className="min-h-[44px] w-28 rounded-[16px] border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
+                          className="min-h-[44px] w-28 rounded-lg border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
                         />
                       </td>
                       <td className="px-5 py-4 font-medium text-foreground md:px-6">
                         <EditableTimeInput
                           value={row.clockOut}
                           onCommit={(value) => onTimeChange(report.employee.id, index, "clockOut", value)}
-                          className="min-h-[44px] w-28 rounded-[16px] border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
+                          className="min-h-[44px] w-28 rounded-lg border border-surfacestroke bg-background px-3 py-2 font-mono-brand text-sm outline-none focus:border-primary"
                         />
                       </td>
                       <td className="px-5 py-4 md:px-6">
