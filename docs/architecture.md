@@ -158,6 +158,8 @@ Primary keys are text so the IDs and printed QR tokens that came from the origin
 
 `store_members` grants a signed-in email a role on a store: `owner` or `manager`. Emails are stored trimmed and lowercase (`normalizeEmail`), the primary key is `(store_id, email)` and an index on `email` serves the "my stores" lookup. Queries live in `api/src/db/repo.ts`: `getMemberRole`, `getMemberships` (newest store first) and `assignOwnerToAllStores`.
 
+Store creation on `/admin` optionally calls `POST /api/admin/stores/:storeId/members` once per manager email after the store exists; failures are listed under the success message and do not roll back the store.
+
 `corrections` is append-only (no update or delete route): one row per timelog whose timestamp changed, written in the same transaction as the timelog update (`saveReportCorrection`). An added OUT is a row with `old_timestamp` null and the new OUT's id. The foreign key has no cascade, so deleting an audited timelog fails instead of dropping history.
 
 ## Reports page
