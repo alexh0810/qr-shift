@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+// Lets opacity modifiers like bg-primary/10 work on CSS-variable colors.
+const tint = (name: string) =>
+  `color-mix(in srgb, var(${name}) calc(<alpha-value> * 100%), transparent)`;
+
 const config: Config = {
   darkMode: "class",
   content: [
@@ -11,23 +15,23 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: tint("--background"),
+        foreground: tint("--foreground"),
         primary: {
-          DEFAULT: "var(--primary)",
-          dark: "var(--primary-dark)",
+          DEFAULT: tint("--primary"),
+          dark: tint("--primary-dark"),
         },
         secondary: {
-          DEFAULT: "var(--secondary)",
+          DEFAULT: tint("--secondary"),
         },
         success: {
-          DEFAULT: "var(--success)",
+          DEFAULT: tint("--success"),
         },
         error: {
-          DEFAULT: "var(--error)",
+          DEFAULT: tint("--error"),
         },
-        surface: "var(--surface)",
-        surfacestroke: "var(--surfacestroke)"
+        surface: tint("--surface"),
+        surfacestroke: tint("--surfacestroke"),
       },
     },
   },

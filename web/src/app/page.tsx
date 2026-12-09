@@ -111,7 +111,7 @@ export default function Home() {
             className={`${wrap} flex flex-col gap-10 py-10 sm:py-16 lg:flex-row lg:items-center lg:gap-14 lg:py-20`}
           >
             <div className="flex min-w-0 flex-col gap-5 lg:flex-1">
-              <span className="self-start rounded-full bg-[#eef3ff] px-3 py-1 text-[13px] font-semibold text-primary">
+              <span className="self-start rounded-full bg-primary/10 px-3 py-1 text-[13px] font-semibold text-primary">
                 QR time tracking
               </span>
               <h1
@@ -154,7 +154,7 @@ export default function Home() {
               <div className="flex">
                 <div className="hidden w-[150px] shrink-0 flex-col gap-1 border-r border-surfacestroke p-2.5 text-[13px] sm:flex">
                   <p className="px-2 pb-2.5 font-semibold">Main Cafe</p>
-                  <p className="rounded-md bg-[#eef3ff] p-2 font-semibold text-primary">
+                  <p className="rounded-md bg-primary/10 p-2 font-semibold text-primary">
                     Dashboard
                   </p>
                   <p className="p-2 text-text-muted">Reports</p>
@@ -218,7 +218,7 @@ export default function Home() {
                 key={title}
                 className="flex flex-col gap-2.5 rounded-xl border border-surfacestroke bg-surface p-6"
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#eef3ff] text-primary">
+                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <h3 className="text-[17px] font-semibold">{title}</h3>
