@@ -29,7 +29,7 @@ test("My stores lists every store with the right links per role", async ({ page 
 
 test("landing page has a sign-in entry to My stores", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/stores");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/stores");
 });
 
 test("signed-out visitors on My stores see the sign-in form", async ({ page }) => {
@@ -44,7 +44,7 @@ test("landing header fits on one line at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  const box = await page.getByRole("link", { name: "Sign in" }).boundingBox();
+  const box = await page.getByRole("banner").getByRole("link", { name: "Sign in" }).boundingBox();
   expect(box!.height).toBeLessThan(50);
 });
 
