@@ -19,7 +19,7 @@ function Card({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function AuthGuard({ qrToken, children }: { qrToken?: string; children: React.ReactNode }) {
+export default function AuthGuard({ qrToken, children }: { qrToken?: string; children: React.ReactNode | ((me: MeDto) => React.ReactNode) }) {
   const [me, setMe] = useState<MeDto | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -79,5 +79,5 @@ export default function AuthGuard({ qrToken, children }: { qrToken?: string; chi
     );
   }
 
-  return <>{children}</>;
+  return <>{typeof children === "function" ? children(me) : children}</>;
 }

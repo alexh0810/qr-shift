@@ -12,6 +12,7 @@ import {
   Copy,
   Download,
   FlaskConical,
+  LayoutGrid,
   Loader2,
   LogOut,
   PlusCircle,
@@ -386,21 +387,27 @@ function AdminConsole() {
         workspaceLabel="Owner console"
         workspaceName="Stores and QR codes"
         utilitySlot={
-          <button
-            type="button"
-            onClick={async () => {
-              try {
-                await logout();
-              } catch {
-                // reload below shows the real state
-              }
-              window.location.reload();
-            }}
-            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
-          >
-            <LogOut className="h-4 w-4" />
-            <span>Sign out</span>
-          </button>
+          <>
+            <Link href="/stores" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background">
+              <LayoutGrid className="h-4 w-4" />
+              <span>My stores</span>
+            </Link>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await logout();
+                } catch {
+                  // reload below shows the real state
+                }
+                window.location.reload();
+              }}
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+            >
+              <LogOut className="h-4 w-4" />
+              <span>Sign out</span>
+            </button>
+          </>
         }
       >
         <h1 className="sr-only">Owner console</h1>
