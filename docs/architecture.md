@@ -13,6 +13,10 @@ QRShift is a client-server split: a Next.js client, a standalone Fastify API, an
 
 There is no shared `core` package: payroll and report math run only in the browser, so the server shares no runtime code with the client ([D6](decisions.md)).
 
+### Responsive layout
+
+Workspace pages use `ManagerWorkspaceShell` (max width 7xl, sidebar navigation from 1024 px, top navigation on phones). The scan page is phone-first and switches to two columns on desktop; the display page enlarges the QR code on desktop.
+
 ## System overview
 
 ```mermaid
