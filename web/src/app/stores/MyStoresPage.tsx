@@ -25,7 +25,7 @@ function MyStores({ me }: { me: MeDto }) {
           {isOwner ? (
             <Link href="/admin" className={buttonClass}>
               <LayoutGrid className="h-4 w-4" />
-              <span>Owner console</span>
+              <span>Admin console</span>
             </Link>
           ) : null}
           <button
@@ -51,10 +51,10 @@ function MyStores({ me }: { me: MeDto }) {
         <div className="mt-4 rounded-xl border border-surfacestroke bg-surface p-5">
           <p className="text-base font-bold">No stores yet</p>
           <p className="mt-1 text-sm text-text-muted">
-            Ask the store owner to add your email as a manager, or create a store in the Owner console.
+            Ask the store owner to add your email as a manager, or create a store in the Admin console.
           </p>
           <Link href="/admin" className={`${primaryClass} mt-4`}>
-            Owner console
+            Admin console
           </Link>
         </div>
       ) : (

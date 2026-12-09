@@ -7,6 +7,7 @@ import { Archive, Check, Loader2, PlusCircle } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
 import { ErrorNotice } from "@/components/ErrorNotice";
+import { adminNavItems } from "@/app/admin/adminNav";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
 import QrSettingsPanel from "@/components/QrSettingsPanel";
@@ -149,9 +150,9 @@ function StoreDetail() {
 
   return (
     <ManagerWorkspaceShell
-      workspaceLabel="Owner console"
+      workspaceLabel="Admin console"
       workspaceName={store?.name ?? "Store"}
-      navItems={[{ label: "All stores", href: "/admin", active: false }]}
+      navItems={adminNavItems("stores")}
     >
       <h1 className="font-display text-2xl font-bold text-foreground">{store?.name ?? "Store"}</h1>
 

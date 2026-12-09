@@ -37,7 +37,7 @@ test("Manage roster opens the store page with roster, managers and QR settings",
   await page.getByRole("button", { name: "Add employee" }).click();
   await expect.poll(() => added).toEqual({ name: "Bo" });
 
-  await page.getByRole("link", { name: "All stores" }).click();
+  await page.getByRole("link", { name: "Stores", exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
 });
 

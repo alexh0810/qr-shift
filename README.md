@@ -51,7 +51,7 @@ NEXT_PUBLIC_CONTACT_EMAIL=
 - **Corrections:** managers change completed shifts in Reports and must give a reason; every change is kept as an audit row, shown as an Edited badge and a CSV `Edited` column.
 - **Pay periods:** managers close a finished period in Reports; its shifts can no longer be corrected.
 - **PDF:** Print / PDF on Reports prints the selected range; use the browser's Save as PDF.
-- **Demo data:** the owner console at `/admin` (any signed-in user can create a store and becomes its owner) creates demo stores with realistic fake timelogs for walkthroughs.
+- **Demo data:** the admin console at `/admin` (any signed-in user can create a store and becomes its owner) creates demo stores with realistic fake timelogs for walkthroughs.
 
 ## Configuration notes
 
