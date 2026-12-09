@@ -5,7 +5,7 @@
 Before: sign in at `/admin` as the owner on a laptop; have a phone ready; open a demo store's display link on a second screen or tablet.
 
 1. **The problem (30 s).** Paper timesheets: late, illegible, easy to fake. QRShift: scan a QR, tap your name, done.
-2. **Owner console (1 min).** `/admin`: press **Create demo store**. In the store registry press **Manage roster** (it opens the store page): show the employees, the managers (**Add manager**) and the **QR code** panel (**Printed QR** / **Display QR**, store location, **Store timezone**).
+2. **Admin console (1 min).** `/admin`: press **Create demo store**. In the stores list press **Manage roster** (it opens the store page): show the employees, the managers (**Add manager**) and the **QR code** panel (**Printed QR** / **Display QR**, store location, **Store timezone**).
 3. **Display mode clock-in (1.5 min).** Press **Display QR**, copy the **Display link** (**Copy link**) and open it on the second screen: the QR rotates every 30 s. Scan it with the phone, choose your name, confirm the clock-in. Show the dashboard update (its **Open Reports** button leads to Reports).
 4. **Stale QR (30 s).** Take a photo of the display QR, wait 61 s, scan the photo: the page shows "QR code expired" and "Scan the code on the store display again to clock in or out."
 5. **Printed mode (1 min).** Press **Printed QR**, scan the printed QR (**Download QR** in the registry) from outside the store radius (set it first with **Use my current location**) or with location denied: the clock-in works and is flagged.

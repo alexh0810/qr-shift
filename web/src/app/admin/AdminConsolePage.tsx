@@ -6,7 +6,6 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
   AlertCircle,
-  Building2,
   Check,
   CheckCircle2,
   Copy,
@@ -29,7 +28,7 @@ import { ErrorNotice } from "@/components/ErrorNotice";
 import { BrandMark } from "@/components/BrandMark";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
-import { WorkspaceStatCard } from "@/components/manager/WorkspaceStatCard";
+import { adminNavItems } from "@/app/admin/adminNav";
 import {
   createDemoStore,
   addStoreManager,
@@ -370,10 +369,6 @@ function AdminConsole() {
     });
   }, [ownerStores, registryQuery]);
 
-  const totalStores = ownerStores.length;
-  const latestStore = ownerStores[0] ?? null;
-  const latestStoreLabel = latestStore ? latestStore.name : "None yet";
-  const latestCreatedLabel = latestStore ? format(latestStore.created_at, "MMM d, yyyy") : "No store yet";
   const previewScanUrl = previewStore ? buildScanUrl(previewStore.qr_token) : "";
   const statusAccentClass =
     previewStatus?.tone === "demo"
@@ -384,8 +379,9 @@ function AdminConsole() {
   return (
     <>
       <ManagerWorkspaceShell
-        workspaceLabel="Owner console"
-        workspaceName="Stores and QR codes"
+        workspaceLabel="Admin console"
+        workspaceName="Stores"
+        navItems={adminNavItems("stores")}
         utilitySlot={
           <>
             <Link href="/stores" className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background">
@@ -410,24 +406,8 @@ function AdminConsole() {
           </>
         }
       >
-        <h1 className="sr-only">Owner console</h1>
+        <h1 className="mb-4 font-display text-2xl font-semibold text-foreground sm:text-[1.75rem]">Stores</h1>
         <div className="flex flex-col gap-4 sm:gap-6">
-          <section className="grid grid-cols-2 gap-3 sm:gap-4">
-            <WorkspaceStatCard
-              compact
-              label="Stores"
-              value={totalStores}
-              icon={<Building2 className="h-5 w-5" />}
-            />
-            <WorkspaceStatCard
-              compact
-              label="Latest store"
-              value={<span className="block break-words font-display text-xl sm:text-2xl">{latestStoreLabel}</span>}
-              description={latestCreatedLabel}
-              className="min-w-0"
-            />
-          </section>
-
           <div className="grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-12">
             <WorkspacePanel
               eyebrow="Create store"
@@ -669,7 +649,7 @@ function AdminConsole() {
               eyebrow="Store registry"
               title="Your stores"
               description="Open a store to manage its roster, managers and QR settings, or download the QR sheet again."
-              className="min-w-0 lg:col-span-12"
+              className="min-w-0 lg:order-first lg:col-span-12"
               headerActions={
                 <>
                   <label className="flex min-h-[44px] items-center gap-3 rounded-lg border border-surfacestroke bg-background px-4 text-sm text-text-muted sm:min-w-[260px]">
