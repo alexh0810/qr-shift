@@ -8,12 +8,23 @@ import { buildTestApp, seededDb, sessionFor } from "../test-support.js";
 const ownerCookie = () => sessionFor("alice@example.com");
 const managerCookie = () => sessionFor("bob@example.com");
 
-test("owner routes reject anonymous callers, managers and other stores' owners", async () => {
+test("roster routes accept the store's managers and reject anonymous callers and other stores' owners", async () => {
   const app = buildTestApp(await seededDb());
   const requests = [
     { method: "GET" as const, url: "/api/admin/stores/store-1/employees" },
     { method: "POST" as const, url: "/api/admin/stores/store-1/employees", payload: { name: "Dana" } },
-    { method: "PATCH" as const, url: "/api/admin/stores/store-1/employees/emp-1", payload: { status: "archived" } },
+    { method: "PATCH" as const, url: "/api/admin/stores/store-1/employees/emp-1", payload: { name: "Ann" } },
+  ];
+  for (const request of requests) {
+    assert.equal((await app.inject(request)).statusCode, 401, request.url);
+    assert.equal((await app.inject({ ...request, cookies: managerCookie() })).statusCode, 200, request.url);
+    assert.equal((await app.inject({ ...request, cookies: sessionFor("carol@example.com") })).statusCode, 403, request.url);
+  }
+});
+
+test("owner routes reject anonymous callers, managers and other stores' owners", async () => {
+  const app = buildTestApp(await seededDb());
+  const requests = [
     { method: "GET" as const, url: "/api/admin/stores/store-1/members" },
     { method: "POST" as const, url: "/api/admin/stores/store-1/members", payload: { email: "x@example.com" } },
     { method: "DELETE" as const, url: "/api/admin/stores/store-1/members/bob%40example.com" },

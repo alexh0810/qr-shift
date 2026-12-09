@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { FileSpreadsheet, LayoutGrid } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { FileSpreadsheet, LayoutGrid, Store, Users } from "lucide-react";
 
 import { BrandMark } from "@/components/BrandMark";
 import type { ManagerWorkspaceNavItem } from "@/components/manager/ManagerWorkspaceHeader";
+import type { MeDto } from "@/lib/api-types";
+
+type WorkspacePath = `/dashboard/${string}` | `/reports/${string}` | `/roster/${string}`;
 
 interface ManagerWorkspaceShellProps {
   qrToken?: string;
-  currentPath?: `/dashboard/${string}` | `/reports/${string}`;
+  currentPath?: WorkspacePath;
+  stores?: MeDto["stores"];
   navItems?: ManagerWorkspaceNavItem[];
   workspaceLabel?: string;
   workspaceName?: string;
@@ -19,6 +24,12 @@ interface ManagerWorkspaceShellProps {
 }
 
 const navConfig = [
+  {
+    label: "My stores",
+    href: () => "/stores",
+    icon: Store,
+    match: "/stores",
+  },
   {
     label: "Dashboard",
     href: (qrToken: string) => `/dashboard/${qrToken}`,
@@ -31,12 +42,15 @@ const navConfig = [
     icon: FileSpreadsheet,
     match: "/reports/",
   },
+  {
+    label: "Roster",
+    href: (qrToken: string) => `/roster/${qrToken}`,
+    icon: Users,
+    match: "/roster/",
+  },
 ] as const;
 
-function buildDefaultNavItems(
-  qrToken: string,
-  currentPath: `/dashboard/${string}` | `/reports/${string}`,
-): ManagerWorkspaceNavItem[] {
+function buildDefaultNavItems(qrToken: string, currentPath: WorkspacePath): ManagerWorkspaceNavItem[] {
   return navConfig.map((item) => {
     const href = item.href(qrToken);
 
@@ -51,16 +65,19 @@ function buildDefaultNavItems(
 export function ManagerWorkspaceShell({
   qrToken,
   currentPath,
+  stores = [],
   navItems,
-  workspaceLabel = "Dashboard",
-  workspaceName = "QRShift",
+  workspaceLabel = "Store admin",
+  workspaceName,
   utilitySlot,
   children,
   frameClassName = "",
   contentClassName = "",
 }: ManagerWorkspaceShellProps) {
+  const router = useRouter();
   const resolvedNavItems =
     navItems ?? (qrToken && currentPath ? buildDefaultNavItems(qrToken, currentPath) : []);
+  const resolvedName = workspaceName ?? stores.find((store) => store.qr_token === qrToken)?.name ?? "QRShift";
 
   return (
     <div
@@ -73,9 +90,26 @@ export function ManagerWorkspaceShell({
             <BrandMark showWordmark={false} className="shrink-0" />
             <div className="min-w-0">
               <p className="text-xs font-medium text-text-muted">{workspaceLabel}</p>
-              <p className="truncate font-display text-base font-semibold text-foreground">{workspaceName}</p>
+              <p className="truncate font-display text-base font-semibold text-foreground">{resolvedName}</p>
             </div>
           </div>
+
+          {qrToken && currentPath && stores.length > 1 ? (
+            <label className="mx-4 mt-3 flex flex-col gap-1 text-xs font-medium text-text-muted lg:mx-5 lg:mt-5">
+              Store
+              <select
+                value={qrToken}
+                onChange={(event) => router.push(currentPath.replace(qrToken, event.target.value))}
+                className="h-11 rounded-lg border border-surfacestroke bg-surface px-3 text-sm font-medium text-foreground"
+              >
+                {stores.map((store) => (
+                  <option key={store.qr_token} value={store.qr_token}>
+                    {store.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
 
           {resolvedNavItems.length > 0 ? (
             <nav

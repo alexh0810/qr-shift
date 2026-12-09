@@ -43,6 +43,6 @@ test("print view hides controls and keeps the report", async ({ page }) => {
     await expect(page.getByRole("button", { name })).toBeHidden();
   }
   await expect(page.locator('input[type="date"]').first()).toBeHidden();
-  await expect(page.getByText("Demo Store")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Demo Store" })).toBeVisible();
   await expect(page.getByText("Alex").first()).toBeVisible();
 });

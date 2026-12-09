@@ -58,6 +58,7 @@ function sendMemberError(reply: FastifyReply, error: unknown, fallbackCode: stri
 
 export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
   const owner = { preHandler: requireRole("owner") };
+  const manager = { preHandler: requireRole("manager") };
 
   app.get("/api/admin/stores", { preHandler: requireSession }, async (request) => ({
     stores: await getOwnerStoreSummaries(db, request.user!.email),
@@ -80,7 +81,7 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
     },
   );
 
-  app.get<StoreParams>("/api/admin/stores/:storeId/employees", owner, async (request, reply) => {
+  app.get<StoreParams>("/api/admin/stores/:storeId/employees", manager, async (request, reply) => {
     const roster = await getOwnerStoreRoster(db, request.params.storeId);
     if (!roster) {
       return sendError(reply, 404, "store_not_found", "Store not found.");
@@ -90,7 +91,7 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
 
   app.post<StoreParams & { Body: { name?: string } | null }>(
     "/api/admin/stores/:storeId/employees",
-    owner,
+    manager,
     async (request, reply) => {
       const name = request.body?.name?.trim();
       if (!name) {
@@ -106,7 +107,7 @@ export function ownerRoutes(app: FastifyInstance, { db }: { db: Db }) {
 
   app.patch<EmployeeParams & { Body: { name?: unknown; status?: "active" | "archived" } | null }>(
     "/api/admin/stores/:storeId/employees/:employeeId",
-    owner,
+    manager,
     async (request, reply) => {
       try {
         const employee = await updateEmployeeForStore(db, {
