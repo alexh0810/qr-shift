@@ -27,7 +27,7 @@ export function WorkspacePanel({
 
   return (
     <section
-      className={`rounded-[28px] border border-border-strong bg-surface shadow-[var(--shadow-panel)] ${className}`.trim()}
+      className={`rounded-xl border border-surfacestroke bg-surface ${className}`.trim()}
     >
       {hasHeader ? (
         <div
@@ -44,15 +44,15 @@ export function WorkspacePanel({
           >
             <div className="space-y-2">
               {eyebrow ? (
-                <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted">
+                <p className="text-xs font-medium text-text-muted">
                   {eyebrow}
                 </p>
               ) : null}
               {title ? (
                 <div className="flex flex-wrap items-center gap-3">
                   <h2
-                    className={`font-bold tracking-[-0.03em] text-foreground ${
-                      compact ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"
+                    className={`font-semibold text-foreground ${
+                      compact ? "text-base" : "text-base sm:text-lg"
                     }`}
                   >
                     {title}

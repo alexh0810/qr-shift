@@ -43,20 +43,20 @@ export default function InstallPrompt() {
 
   return (
     <div className="mb-6 animate-in fade-in slide-in-from-top-4">
-      <div className="qr-grid-accent rounded-[28px] border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_78%,var(--color-surface))] px-4 py-4 shadow-[var(--shadow-panel)] sm:px-5">
+      <div className="qr-grid-accent rounded-xl border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_78%,var(--color-surface))] px-4 py-4 shadow-[var(--shadow-panel)] sm:px-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] border border-surfacestroke bg-background text-primary">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surfacestroke bg-background text-primary">
               <Download className="h-5 w-5" />
             </div>
             <div className="min-w-0">
               <div className="mb-2 flex items-center gap-3">
                 <BrandMark className="scale-[0.88] origin-left" />
-                <span className="rounded-full border border-surfacestroke bg-background px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted">
+                <span className="rounded-full border border-surfacestroke bg-background px-3 py-1.5 text-xs font-medium text-text-muted">
                   Device install
                 </span>
               </div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
+              <p className="text-xs font-medium text-text-muted">
                 Workspace install
               </p>
               <p className="mt-1 text-sm font-semibold text-foreground sm:text-base">
@@ -73,14 +73,14 @@ export default function InstallPrompt() {
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
               onClick={handleInstallClick}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-[18px] border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
             >
               <ArrowDownToLine className="h-4 w-4" />
               <span>Install QRShift</span>
             </button>
             <button
               onClick={() => setShowPrompt(false)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-[18px] border border-surfacestroke bg-background text-text-muted transition-colors hover:border-border-strong hover:text-foreground"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-surfacestroke bg-background text-text-muted transition-colors hover:border-border-strong hover:text-foreground"
               aria-label="Dismiss install prompt"
             >
               <X className="h-5 w-5" />

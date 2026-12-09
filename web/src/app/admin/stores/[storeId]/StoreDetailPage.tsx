@@ -171,20 +171,20 @@ function StoreDetail() {
 
           <ErrorNotice message={rosterActionError} className="mt-4" />
 
-          <div className="mt-4 flex flex-col gap-3 rounded-[14px] border border-surfacestroke bg-background px-4 py-4 sm:flex-row">
+          <div className="mt-4 flex flex-col gap-3 rounded-lg border border-surfacestroke bg-background px-4 py-4 sm:flex-row">
             <input
               type="text"
               value={newEmployeeName}
               onChange={(event) => setNewEmployeeName(event.target.value)}
               placeholder="Add employee name"
               aria-label="New employee name"
-              className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className="h-11 w-full rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             <button
               type="button"
               onClick={() => void handleAddEmployee()}
               disabled={rosterLoading || rosterActionKey === `add:${storeId}`}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {rosterActionKey === `add:${storeId}` ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -197,7 +197,7 @@ function StoreDetail() {
 
           <div className="mt-4">
             {rosterLoading ? (
-              <div className="flex min-h-[120px] items-center justify-center rounded-[14px] border border-dashed border-surfacestroke bg-background px-4">
+              <div className="flex min-h-[120px] items-center justify-center rounded-lg border border-dashed border-surfacestroke bg-background px-4">
                 <div className="flex items-center gap-3 text-sm font-medium text-text-muted">
                   <Loader2 className="h-5 w-5 animate-spin text-primary" />
                   Loading roster...
@@ -213,7 +213,7 @@ function StoreDetail() {
                   return (
                     <div
                       key={employee.id}
-                      className="rounded-[14px] border border-surfacestroke bg-background px-4 py-4"
+                      className="rounded-lg border border-surfacestroke bg-background px-4 py-4"
                     >
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                         <div className="min-w-0 flex-1">
@@ -222,7 +222,7 @@ function StoreDetail() {
                             value={employeeNameDrafts[employee.id] ?? employee.name}
                             aria-label={`Name for ${employee.name}`}
                             onChange={(event) => handleEmployeeDraftChange(employee.id, event.target.value)}
-                            className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+                            className="h-11 w-full rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
                           />
                         </div>
                         <div className="flex flex-wrap gap-2">
@@ -230,7 +230,7 @@ function StoreDetail() {
                             type="button"
                             onClick={() => void handleRenameEmployee(employee.id)}
                             disabled={rosterActionKey === archiveActionKey}
-                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
+                            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-70"
                           >
                             {rosterActionKey === renameActionKey ? (
                               <Loader2 className="h-4 w-4 animate-spin" />
@@ -246,7 +246,7 @@ function StoreDetail() {
                                 type="button"
                                 onClick={() => void handleArchiveEmployee(employee.id)}
                                 disabled={rosterActionKey === renameActionKey}
-                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] bg-[color:#d64545] px-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[color:#d64545] px-3 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
                               >
                                 {rosterActionKey === archiveActionKey ? (
                                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -258,7 +258,7 @@ function StoreDetail() {
                               <button
                                 type="button"
                                 onClick={() => setPendingArchiveEmployeeId(null)}
-                                className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+                                className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-surfacestroke bg-surface px-3 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
                               >
                                 Cancel
                               </button>
@@ -268,7 +268,7 @@ function StoreDetail() {
                               type="button"
                               onClick={() => setPendingArchiveEmployeeId(employee.id)}
                               disabled={rosterActionKey === renameActionKey}
-                              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[12px] border border-[color:rgba(214,69,69,0.24)] bg-[color:rgba(214,69,69,0.06)] px-3 text-sm font-bold text-[color:#b93a3a] transition hover:bg-[color:rgba(214,69,69,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
+                              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[color:rgba(214,69,69,0.24)] bg-[color:rgba(214,69,69,0.06)] px-3 text-sm font-bold text-[color:#b93a3a] transition hover:bg-[color:rgba(214,69,69,0.1)] disabled:cursor-not-allowed disabled:opacity-70"
                             >
                               <Archive className="h-4 w-4" />
                               Archive
@@ -281,7 +281,7 @@ function StoreDetail() {
                 })}
               </div>
             ) : (
-              <div className="rounded-[14px] border border-dashed border-surfacestroke bg-background px-4 py-8 text-center">
+              <div className="rounded-lg border border-dashed border-surfacestroke bg-background px-4 py-8 text-center">
                 <p className="text-sm font-semibold text-foreground">No active employees</p>
                 <p className="mt-2 text-sm text-text-muted">
                   Add a new employee above to keep this location ready for scanning.
@@ -293,7 +293,7 @@ function StoreDetail() {
           {rosterError ? (
             <Link
               href="/admin"
-              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
+              className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:border-primary hover:text-primary"
             >
               All stores
             </Link>

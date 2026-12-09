@@ -11,7 +11,7 @@ import { getMe, logout } from "@/lib/client-api";
 function Card({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-[28px] border border-border-strong bg-surface px-6 py-10 text-center shadow-[var(--shadow-panel)]">
+      <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-xl border border-border-strong bg-surface px-6 py-10 text-center shadow-[var(--shadow-panel)]">
         <BrandMark />
         {children}
       </div>
@@ -71,7 +71,7 @@ export default function AuthGuard({ qrToken, children }: { qrToken?: string; chi
             await logout().catch(() => undefined);
             setMe(null);
           }}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-[18px] border border-surfacestroke bg-surface px-4 py-3 text-base font-bold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-surfacestroke bg-surface px-4 py-3 text-base font-bold text-foreground transition-colors hover:border-border-strong hover:bg-background"
         >
           Sign out
         </button>

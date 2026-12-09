@@ -14,7 +14,7 @@ import {
 import { readLocation } from "@/lib/geolocation";
 
 const button =
-  "inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-70";
+  "inline-flex min-h-[44px] items-center justify-center rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-bold text-foreground transition hover:bg-background disabled:cursor-not-allowed disabled:opacity-70";
 
 export default function QrSettingsPanel({ storeId }: { storeId: string }) {
   const [settings, setSettings] = useState<QrSettings | null>(null);
@@ -74,8 +74,8 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
     : null;
 
   return (
-    <div className="mt-4 rounded-[14px] border border-surfacestroke bg-background px-4 py-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">QR code</p>
+    <div className="mt-4 rounded-lg border border-surfacestroke bg-background px-4 py-4">
+      <p className="text-xs font-medium text-text-muted">QR code</p>
       {settings ? (
         <>
           <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="QR mode">
@@ -100,7 +100,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                 readOnly
                 aria-label="Display link"
                 value={displayLink}
-                className="mt-2 h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground"
+                className="mt-2 h-11 w-full rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground"
               />
               <div className="mt-3 flex flex-wrap gap-2">
                 <button
@@ -164,7 +164,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                   step={1}
                   value={radius}
                   onChange={(event) => setRadius(event.target.value)}
-                  className="mt-1 block h-11 w-28 rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"
+                  className="mt-1 block h-11 w-28 rounded-lg border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"
                 />
               </label>
               <button type="button" disabled={busy} className={button} onClick={() => void saveLocation(true)}>
@@ -186,7 +186,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                 value={settings.timezone ?? "UTC"}
                 disabled={busy}
                 onChange={(event) => void run(() => setStoreTimezone(storeId, event.target.value), "Timezone saved.")}
-                className="mt-1 block h-11 w-full max-w-xs rounded-[12px] border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"
+                className="mt-1 block h-11 w-full max-w-xs rounded-lg border border-surfacestroke bg-surface px-3 text-sm font-semibold text-foreground"
               >
                 {zones.map((zone) => (
                   <option key={zone} value={zone}>

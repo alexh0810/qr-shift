@@ -58,11 +58,11 @@ function describeError(error: unknown) {
 class DeliberateError extends Error {}
 
 const inputClass =
-  "w-full rounded-[22px] border border-surfacestroke bg-background px-5 py-4 text-base font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
+  "w-full rounded-xl border border-surfacestroke bg-background px-5 py-4 text-base font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20";
 const primaryButtonClass =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[18px] border border-primary bg-primary px-4 py-3 text-base font-bold text-white transition-colors hover:bg-primary-dark disabled:opacity-70";
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 py-3 text-base font-bold text-white transition-colors hover:bg-primary-dark disabled:opacity-70";
 const secondaryButtonClass =
-  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-3 text-base font-bold text-foreground transition-colors hover:border-border-strong hover:bg-background disabled:opacity-70";
+  "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-3 text-base font-bold text-foreground transition-colors hover:border-border-strong hover:bg-background disabled:opacity-70";
 
 export default function LoginPanel({ onSignedIn }: { onSignedIn: () => void }) {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -160,7 +160,7 @@ export default function LoginPanel({ onSignedIn }: { onSignedIn: () => void }) {
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(36,92,255,0.08),transparent_38%),var(--color-background)] px-4 py-8 sm:px-6">
       <div className="mx-auto flex w-full max-w-md flex-col gap-5">
-        <div className="rounded-[32px] border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_76%,var(--color-surface))] p-5 shadow-[var(--shadow-panel)] sm:p-6">
+        <div className="rounded-xl border border-border-strong bg-[color:color-mix(in_srgb,var(--color-bg-elevated)_76%,var(--color-surface))] p-5 shadow-[var(--shadow-panel)] sm:p-6">
           <div className="mb-6 flex flex-col items-center gap-4 text-center">
             <BrandMark />
             <h1 className="font-display text-[clamp(1.75rem,5vw,2.25rem)] font-bold tracking-[-0.05em] text-foreground">
@@ -169,7 +169,7 @@ export default function LoginPanel({ onSignedIn }: { onSignedIn: () => void }) {
           </div>
 
           {error ? (
-            <div className="mb-5 rounded-[22px] border border-[color:color-mix(in_srgb,var(--error)_28%,var(--color-border-soft))] bg-error/10 px-4 py-3 text-left">
+            <div className="mb-5 rounded-xl border border-[color:color-mix(in_srgb,var(--error)_28%,var(--color-border-soft))] bg-error/10 px-4 py-3 text-left">
               <p className="text-sm font-semibold text-error">{error}</p>
             </div>
           ) : null}

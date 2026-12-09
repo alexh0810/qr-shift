@@ -15,7 +15,7 @@ There is no shared `core` package: payroll and report math run only in the brows
 
 ### Responsive layout
 
-Workspace pages use `ManagerWorkspaceShell` (max width 7xl, sidebar navigation from 1024 px, top navigation on phones). The scan page is phone-first and switches to two columns on desktop; the display page enlarges the QR code on desktop.
+Workspace pages use `ManagerWorkspaceShell`: a full-height white sidebar flush left from 1024 px (brand, navigation, utility actions at the bottom) and content filling the rest of the width up to 1360 px; on phones the sidebar becomes a top bar with tab navigation. Panels and stat cards use 12 px corners and 1 px borders; controls use 8 px corners. The scan page is phone-first and switches to two columns on desktop; the display page enlarges the QR code on desktop.
 
 ## System overview
 

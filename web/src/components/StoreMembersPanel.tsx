@@ -38,8 +38,8 @@ export default function StoreMembersPanel({ storeId }: { storeId: string }) {
   };
 
   return (
-    <div className="mt-4 rounded-[14px] border border-surfacestroke bg-background px-4 py-4">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-text-muted">Who can sign in</p>
+    <div className="mt-4 rounded-lg border border-surfacestroke bg-background px-4 py-4">
+      <p className="text-xs font-medium text-text-muted">Who can sign in</p>
       <ul className="mt-3 space-y-2">
         {members.map((member) => (
           <li key={member.email} className="flex items-center justify-between gap-3 text-sm font-semibold text-foreground">
@@ -86,12 +86,12 @@ export default function StoreMembersPanel({ storeId }: { storeId: string }) {
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Manager email"
           aria-label="Manager email"
-          className="h-11 w-full rounded-[12px] border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
+          className="h-11 w-full rounded-lg border border-surfacestroke bg-surface px-4 text-sm font-semibold text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20"
         />
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[12px] bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
           Add manager

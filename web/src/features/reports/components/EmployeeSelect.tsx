@@ -19,7 +19,7 @@ export function EmployeeSelect({
   return (
     <WorkspacePanel
       title="Employee"
-      className="rounded-[24px]"
+      className="rounded-xl"
       bodyClassName="pt-0"
     >
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -29,14 +29,14 @@ export function EmployeeSelect({
       </div>
 
       <label className="mt-4 flex w-full flex-col gap-2 sm:max-w-[320px]">
-        <span className="text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted">
+        <span className="text-xs font-medium text-text-muted">
           Employee
         </span>
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}
           disabled={disabled}
-          className="min-h-[44px] rounded-[18px] border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[44px] rounded-lg border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60"
         >
           <option value="ALL">All Employees</option>
           {employees.map((employee) => (

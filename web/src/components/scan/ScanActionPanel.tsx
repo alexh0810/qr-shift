@@ -78,7 +78,7 @@ export function ScanActionPanel({
         </span>
       </div>
 
-      <div className="mt-4 rounded-[20px] border border-primary/10 bg-primary/5 px-4 py-3">
+      <div className="mt-4 rounded-xl border border-primary/10 bg-primary/5 px-4 py-3">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-text-muted">
           Next action
         </p>
@@ -89,7 +89,7 @@ export function ScanActionPanel({
         </p>
       </div>
 
-      <div className="mt-6 rounded-[20px] border border-surfacestroke bg-background px-4 py-4">
+      <div className="mt-6 rounded-xl border border-surfacestroke bg-background px-4 py-4">
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-text-muted">
           Current status
         </p>
@@ -108,7 +108,7 @@ export function ScanActionPanel({
       {errorMessage ? (
         <div
           aria-live="polite"
-          className="mt-4 rounded-[20px] border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error"
+          className="mt-4 rounded-xl border border-error/20 bg-error/10 px-4 py-3 text-sm font-medium text-error"
         >
           {errorMessage}
         </div>

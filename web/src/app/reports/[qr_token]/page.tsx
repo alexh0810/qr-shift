@@ -358,14 +358,14 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
               <div className="flex flex-col gap-3 sm:flex-row print:hidden">
               <button
                 onClick={() => window.print()}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background"
               >
                 <Printer className="h-4 w-4" />
                 <span>Print / PDF</span>
               </button>
               <button
                 onClick={downloadCsv}
-                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-primary bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
+                className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-primary-dark"
               >
                 <Download className="h-4 w-4" />
                 <span>Export CSV</span>
@@ -383,7 +383,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                 }
                 window.location.reload();
               }}
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background print:hidden"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-surface px-4 py-2 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-background print:hidden"
               title="Sign out"
             >
               <LogOut className="h-4 w-4" />
@@ -392,10 +392,10 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
           }
         />
 
-        <WorkspacePanel className={isPhoneWidth ? "rounded-[24px]" : ""}>
+        <WorkspacePanel className={isPhoneWidth ? "rounded-xl" : ""}>
           <div className="space-y-4">
             <div
-              className={`rounded-[20px] px-4 py-4 sm:px-5 ${
+              className={`rounded-xl px-4 py-4 sm:px-5 ${
                 isPhoneWidth
                   ? "bg-primary/8"
                   : "border border-primary/15 bg-primary/8"
@@ -403,7 +403,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
             >
               <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="min-w-0">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-primary">
+                  <p className="text-xs font-medium text-primary">
                     Report summary
                   </p>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -416,8 +416,8 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                   </div>
                 </div>
 
-                <div className="w-full rounded-[18px] border border-surfacestroke bg-background px-4 py-3 md:min-w-[220px] md:w-auto md:text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-text-muted">
+                <div className="w-full rounded-lg border border-surfacestroke bg-background px-4 py-3 md:min-w-[220px] md:w-auto md:text-right">
+                  <p className="text-xs font-medium text-text-muted">
                     Total hours
                   </p>
                   <p className="mt-2 font-mono-brand text-[clamp(2rem,4vw,3rem)] font-bold leading-none tracking-[-0.06em] text-foreground">
@@ -430,29 +430,29 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
 
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between print:hidden">
               <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
-                <div className="flex min-h-[44px] flex-col gap-2 rounded-[18px] border border-surfacestroke bg-background px-3 py-3 sm:flex-row sm:items-center sm:rounded-[20px]">
+                <div className="flex min-h-[44px] flex-col gap-2 rounded-lg border border-surfacestroke bg-background px-3 py-3 sm:flex-row sm:items-center sm:rounded-xl">
                   <input
                     type="date"
                     value={dateStrStart}
                     onChange={(event) => setDateStrStart(event.target.value)}
-                    className="min-h-[44px] rounded-[14px] border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary"
+                    className="min-h-[44px] rounded-lg border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary"
                   />
                   <span className="px-1 text-center text-sm font-semibold text-text-muted">to</span>
                   <input
                     type="date"
                     value={dateStrEnd}
                     onChange={(event) => setDateStrEnd(event.target.value)}
-                    className="min-h-[44px] rounded-[14px] border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary"
+                    className="min-h-[44px] rounded-lg border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary"
                   />
                 </div>
 
-                <label className="flex min-h-[44px] min-w-0 flex-col justify-center rounded-[18px] border border-surfacestroke bg-background px-3 py-3 sm:min-w-[220px] sm:rounded-[20px]">
+                <label className="flex min-h-[44px] min-w-0 flex-col justify-center rounded-lg border border-surfacestroke bg-background px-3 py-3 sm:min-w-[220px] sm:rounded-xl">
                   <span className="sr-only">Employee</span>
                   <select
                     value={selectedEmployeeId}
                     onChange={(event) => setSelectedEmployeeId(event.target.value)}
                     disabled={employees.length === 0}
-                    className="min-h-[44px] rounded-[14px] border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60"
+                    className="min-h-[44px] rounded-lg border border-surfacestroke bg-surface px-3 py-2 text-sm font-semibold text-foreground outline-none transition-colors focus:border-primary disabled:cursor-not-allowed disabled:opacity-60"
                   >
                     <option value="ALL">All employees</option>
                     {employees.map((employee) => (
@@ -468,7 +468,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                 {closable ? (
                   <button
                     onClick={() => void closeSelectedPeriod()}
-                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface sm:w-auto"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface sm:w-auto"
                   >
                     Close period
                   </button>
@@ -478,7 +478,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
                     await fetchSnapshot();
                   }}
                   disabled={calculating}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[18px] border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface disabled:opacity-70 sm:w-auto"
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg border border-surfacestroke bg-background px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-border-strong hover:bg-surface disabled:opacity-70 sm:w-auto"
                 >
                   <RefreshCw className={`h-4 w-4 ${calculating ? "animate-spin" : ""}`} />
                   <span>{calculating ? "Refreshing" : "Refresh"}</span>
@@ -489,7 +489,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
         </WorkspacePanel>
 
         {anomalyCount > 0 ? (
-          <div className="rounded-[22px] border border-amber-300/60 bg-amber-50 px-4 py-4 text-sm text-amber-900">
+          <div className="rounded-xl border border-amber-300/60 bg-amber-50 px-4 py-4 text-sm text-amber-900">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
               <p className="font-medium">
@@ -503,7 +503,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
         {rangePeriods.map((period) => (
           <div
             key={period.id}
-            className="rounded-[22px] border border-surfacestroke bg-background px-4 py-4 text-sm font-medium text-text-muted"
+            className="rounded-xl border border-surfacestroke bg-background px-4 py-4 text-sm font-medium text-text-muted"
           >
             Closed pay period {format(parseISO(period.starts_on), "dd-MM-yyyy")} to{" "}
             {format(parseISO(period.ends_on), "dd-MM-yyyy")} · closed by {period.closed_by} on{" "}
@@ -512,7 +512,7 @@ function ReportsWorkspace({ qrToken }: { qrToken: string }) {
         ))}
 
         {error || saveError ? (
-          <div className="rounded-[22px] border border-[color:color-mix(in_srgb,var(--error)_24%,var(--color-border-soft))] bg-error/10 px-4 py-4 text-sm font-semibold text-error">
+          <div className="rounded-xl border border-[color:color-mix(in_srgb,var(--error)_24%,var(--color-border-soft))] bg-error/10 px-4 py-4 text-sm font-semibold text-error">
             {error ?? saveError}
           </div>
         ) : null}

@@ -3,18 +3,18 @@
 @tailwind utilities;
 
 :root {
-  --color-bg-canvas: #f4f7fb;
+  --color-bg-canvas: #f6f7f9;
   --color-bg-elevated: #edf2ff;
   --color-surface: #ffffff;
-  --color-text-primary: #0f172a;
-  --color-text-muted: #5b6478;
+  --color-text-primary: #101828;
+  --color-text-muted: #5d6679;
   --color-accent-electric: #245cff;
   --color-accent-signal: #1ed7b5;
-  --color-border-soft: #dbe2f0;
-  --color-border-strong: #8da0c8;
-  --radius-panel: 24px;
-  --radius-control: 18px;
-  --shadow-panel: 0 20px 60px rgba(15, 23, 42, 0.08);
+  --color-border-soft: #e3e6eb;
+  --color-border-strong: #d0d5dd;
+  --radius-panel: 12px;
+  --radius-control: 8px;
+  --shadow-panel: 0 1px 2px rgba(16, 24, 40, 0.05);
 
   --background: var(--color-bg-canvas);
   --foreground: var(--color-text-primary);
