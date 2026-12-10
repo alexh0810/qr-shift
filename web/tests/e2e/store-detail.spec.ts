@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 const store = { id: "s1", name: "Main Cafe", qr_token: "qr-s1", created_at: "2026-04-01T00:00:00.000Z" };
 const settings = { qr_mode: "printed", has_location: false, lat: null, lng: null, radius_m: 100, display_key: null };
 
-test("Manage roster opens the store page with roster, managers and QR settings", async ({ page }) => {
+test("Manage store opens the store page with roster, managers and QR settings", async ({ page }) => {
   let added: unknown;
   await page.context().route("**/api/**", async (route) => {
     const request = route.request();
@@ -27,7 +27,7 @@ test("Manage roster opens the store page with roster, managers and QR settings",
   });
 
   await page.goto("/admin");
-  await page.getByRole("link", { name: "Manage roster" }).click();
+  await page.getByRole("link", { name: "Manage store" }).click();
   await expect(page).toHaveURL(/\/admin\/stores\/s1$/);
   await expect(page.getByRole("heading", { name: "Main Cafe" })).toBeVisible();
   await expect(page.getByLabel("Name for Ana")).toHaveValue("Ana");
