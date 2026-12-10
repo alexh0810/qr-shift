@@ -41,8 +41,11 @@ test("owner adds and removes a manager", async ({ page }) => {
   expect(addBody).toEqual({ email: "mia@example.com" });
   await expect(page.getByRole("button", { name: "Remove owner@example.com" })).toHaveCount(0);
 
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Remove mia@example.com" }).click();
+  const confirm = page.getByRole("alertdialog", { name: "Remove mia@example.com?" });
+  await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+  await confirm.getByRole("button", { name: "Remove" }).click();
+  await expect(confirm).toBeHidden();
   await expect(page.getByText("mia@example.com")).toHaveCount(0);
   expect(removedPath).toBe("/api/admin/stores/s1/members/mia%40example.com");
 });

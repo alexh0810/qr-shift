@@ -32,6 +32,7 @@ import {
 } from "@/features/reports/drafts";
 import type { ReportDraft, TimesheetRow } from "@/features/reports/types";
 import { buildReportsCsv } from "@/features/reports/export";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { closePayPeriod, getReportsSnapshot, logout, saveReportCorrection } from "@/lib/client-api";
 import { Correction, Employee, PayPeriod, PublicStore, Timelog } from "@/types";
 
@@ -54,6 +55,7 @@ function ReportsWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto[
   const [payPeriods, setPayPeriods] = useState<PayPeriod[]>([]);
   const [timezone, setTimezone] = useState("UTC");
   const [pendingRow, setPendingRow] = useState<TimesheetRow | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [calculating, setCalculating] = useState(false);
@@ -266,9 +268,13 @@ function ReportsWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto[
 
   const closeSelectedPeriod = useCallback(async () => {
     const label = `${format(parseISO(dateStrStart), "dd-MM-yyyy")} to ${format(parseISO(dateStrEnd), "dd-MM-yyyy")}`;
-    if (!window.confirm(`Close ${label}? Shifts in it can no longer be edited.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: `Close ${label}?`,
+      body: "Shifts in it can no longer be edited.",
+      confirmLabel: "Close period",
+      danger: true,
+    });
+    if (!ok) return;
     setSaveError(null);
     try {
       await closePayPeriod(qrToken, dateStrStart, dateStrEnd);
@@ -276,7 +282,7 @@ function ReportsWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto[
       setSaveError(failure instanceof Error ? failure.message : "QRShift couldn't close that period. Try again.");
     }
     await refetchAfterCorrection();
-  }, [dateStrEnd, dateStrStart, qrToken, refetchAfterCorrection]);
+  }, [confirm, dateStrEnd, dateStrStart, qrToken, refetchAfterCorrection]);
 
   const downloadCsv = useCallback(() => {
     const csv = buildReportsCsv(
@@ -538,6 +544,7 @@ function ReportsWorkspace({ qrToken, stores }: { qrToken: string; stores: MeDto[
         </div>
       </div>
       {pendingRow ? <ReasonDialog onConfirm={confirmCorrection} onCancel={cancelCorrection} /> : null}
+      {confirmDialog}
     </ManagerWorkspaceShell>
   );
 }

@@ -55,8 +55,8 @@ async function openReports(page: Page) {
 test("closing a period shows the banner and blocks edits inside it", async ({ page }) => {
   const seen = await openReports(page);
 
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Close period" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Close period" }).click();
 
   await expect(page.getByText("Closed pay period 20-04-2026 to 20-04-2026")).toBeVisible();
   await expect(page.getByRole("button", { name: "Close period" })).toHaveCount(0);
@@ -74,8 +74,8 @@ test("closing a period shows the banner and blocks edits inside it", async ({ pa
 test("dismissing the confirm dialog closes nothing", async ({ page }) => {
   const seen = await openReports(page);
 
-  page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "Close period" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }).click();
 
   await expect(page.getByRole("button", { name: "Close period" })).toBeVisible();
   expect(seen.closePosts).toEqual([]);

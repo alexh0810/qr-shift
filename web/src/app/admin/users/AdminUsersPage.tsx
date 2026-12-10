@@ -5,6 +5,7 @@ import { Loader2, LogOut, X } from "lucide-react";
 
 import { adminNavItems } from "@/app/admin/adminNav";
 import AuthGuard from "@/components/AuthGuard";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { ErrorNotice } from "@/components/ErrorNotice";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
 import { WorkspacePanel } from "@/components/manager/WorkspacePanel";
@@ -37,6 +38,7 @@ function AdminUsers() {
   const [error, setError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [picked, setPicked] = useState<string[]>([]);
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(async () => {
     try {
@@ -131,10 +133,14 @@ function AdminUsers() {
                                   type="button"
                                   disabled={busy}
                                   aria-label={`Remove ${user.email} from ${store.name}`}
-                                  onClick={() => {
-                                    if (window.confirm(`Remove ${user.email} from ${store.name}?`)) {
-                                      void run(() => removeStoreManager(store.id, user.email));
-                                    }
+                                  onClick={async () => {
+                                    const ok = await confirm({
+                                      title: `Remove ${user.email} from ${store.name}?`,
+                                      body: "They will lose access to this store.",
+                                      confirmLabel: "Remove",
+                                      danger: true,
+                                    });
+                                    if (ok) void run(() => removeStoreManager(store.id, user.email));
                                   }}
                                   className="inline-flex h-7 w-7 items-center justify-center rounded text-text-muted hover:text-error"
                                 >
@@ -211,6 +217,7 @@ function AdminUsers() {
           </form>
         </WorkspacePanel>
       </div>
+      {confirmDialog}
     </ManagerWorkspaceShell>
   );
 }
