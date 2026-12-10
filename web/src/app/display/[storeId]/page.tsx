@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CircleAlert, Loader2 } from "lucide-react";
+import { CircleAlert, Loader2, Smartphone } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 
 import { BrandMark } from "@/components/BrandMark";
@@ -14,10 +14,12 @@ export default function DisplayPage({ params }: { params: { storeId: string } })
   const [failure, setFailure] = useState<"key" | "network" | null>(null);
   const [key, setKey] = useState<string | null>(null);
   const [qrSize, setQrSize] = useState(288);
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     // The key lives in the URL fragment so it is never sent to a server, logged or put in Referer.
     setKey(readKey());
+    setDemo(new URLSearchParams(window.location.search).get("demo") === "1");
     if (window.matchMedia("(min-width: 1024px)").matches) setQrSize(360);
     const onHashChange = () => setKey(readKey());
     window.addEventListener("hashchange", onHashChange);
@@ -92,6 +94,21 @@ export default function DisplayPage({ params }: { params: { storeId: string } })
             <div className="mt-6 rounded-xl bg-white p-4">
               <QRCodeSVG value={scanUrl} size={qrSize} level="M" title={`Clock-in QR code for ${qr.store_name}`} />
             </div>
+            {demo ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => window.open(scanUrl, "qrshift-phone", "popup,width=390,height=844")}
+                  className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-dashed border-primary bg-primary/10 px-4 text-sm font-bold text-primary"
+                >
+                  <Smartphone className="h-4 w-4" aria-hidden="true" />
+                  Simulate scan
+                </button>
+                <p className="mt-2 text-xs font-medium text-text-muted">
+                  Demo only. Opens this code&apos;s scan page in a phone-sized window.
+                </p>
+              </>
+            ) : null}
             {retrying}
           </>
         ) : (
