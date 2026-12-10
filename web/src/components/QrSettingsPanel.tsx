@@ -11,6 +11,7 @@ import {
   setStoreLocation,
   setStoreTimezone,
 } from "@/lib/client-api";
+import { useConfirm } from "@/components/ConfirmDialog";
 import { readLocation } from "@/lib/geolocation";
 
 const button =
@@ -22,6 +23,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const apply = useCallback((next: QrSettings) => {
     setSettings(next);
@@ -49,8 +51,12 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
     }
   };
 
-  const confirmThen = (question: string, action: () => Promise<QrSettings | void>, done: string) => {
-    if (window.confirm(question)) void run(action, done);
+  const confirmThen = async (
+    question: { title: string; body: string; confirmLabel: string },
+    action: () => Promise<QrSettings | void>,
+    done: string,
+  ) => {
+    if (await confirm(question)) void run(action, done);
   };
 
   const saveLocation = (useDevice: boolean) =>
@@ -121,7 +127,11 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                   className={button}
                   onClick={() =>
                     confirmThen(
-                      "Reset the display link? The tablet stops working until you open the new link on it.",
+                      {
+                        title: "Reset the display link?",
+                        body: "The tablet stops working until you open the new link on it.",
+                        confirmLabel: "Reset link",
+                      },
                       () => resetDisplayKey(storeId),
                       "New display link created.",
                     )
@@ -135,7 +145,11 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                   className={button}
                   onClick={() =>
                     confirmThen(
-                      "Reissue the QR? The display QR changes immediately; printed QR codes keep working.",
+                      {
+                        title: "Reissue the QR?",
+                        body: "The display QR changes immediately; printed QR codes keep working.",
+                        confirmLabel: "Reissue",
+                      },
                       () => reissueQr(storeId),
                       "QR reissued.",
                     )
@@ -208,6 +222,7 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
           {error}
         </p>
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

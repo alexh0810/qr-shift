@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 
+import { useConfirm } from "@/components/ConfirmDialog";
 import type { StoreMember } from "@/lib/api-types";
 import { addStoreManager, getStoreMembers, removeStoreManager } from "@/lib/client-api";
 
@@ -11,6 +12,7 @@ export default function StoreMembersPanel({ storeId }: { storeId: string }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirm, confirmDialog] = useConfirm();
 
   const load = useCallback(async () => {
     try {
@@ -51,10 +53,14 @@ export default function StoreMembersPanel({ storeId }: { storeId: string }) {
                 type="button"
                 disabled={busy}
                 aria-label={`Remove ${member.email}`}
-                onClick={() => {
-                  if (window.confirm(`Remove ${member.email}? They will lose access to this store.`)) {
-                    void run(() => removeStoreManager(storeId, member.email));
-                  }
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `Remove ${member.email}?`,
+                    body: "They will lose access to this store.",
+                    confirmLabel: "Remove",
+                    danger: true,
+                  });
+                  if (ok) void run(() => removeStoreManager(storeId, member.email));
                 }}
                 className="shrink-0 text-sm font-semibold text-error disabled:opacity-70"
               >
@@ -97,6 +103,7 @@ export default function StoreMembersPanel({ storeId }: { storeId: string }) {
           Add manager
         </button>
       </form>
+      {confirmDialog}
     </div>
   );
 }

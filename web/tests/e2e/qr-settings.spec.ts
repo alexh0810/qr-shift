@@ -53,15 +53,16 @@ test("owner switches to display mode, sets location and resets the link", async 
   await expect(page.getByText("60.16990, 24.93840")).toBeVisible();
   expect(locationBody).toEqual({ lat: 60.1699, lng: 24.9384, radius_m: 100 });
 
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Reset display link" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Reset link" }).click();
   await expect(page.getByLabel("Display link")).toHaveValue(/#key-two$/);
 
-  page.once("dialog", (dialog) => void dialog.dismiss());
   await page.getByRole("button", { name: "Reissue QR" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("alertdialog")).toBeHidden();
   expect(reissued).toBe(0);
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Reissue QR" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Reissue" }).click();
   await expect(page.getByText("QR reissued.")).toBeVisible();
   expect(reissued).toBe(1);
 });
