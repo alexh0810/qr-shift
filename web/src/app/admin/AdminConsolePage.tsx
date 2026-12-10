@@ -232,10 +232,8 @@ function AdminConsole() {
     try {
       await navigator.clipboard.writeText(token);
       setCopiedTokenStoreId(storeId);
-    } catch (error) {
-      setStoresError(
-        error instanceof Error ? error.message : "QRShift couldn't copy that token right now.",
-      );
+    } catch {
+      setStoresError(`Couldn't copy. Select the token and copy it: ${token}`);
     }
   };
 
