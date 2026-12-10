@@ -45,9 +45,12 @@ test("owner switches to display mode, sets location and resets the link", async 
   await page.getByRole("link", { name: "Manage store" }).click();
   await expect(page.getByRole("button", { name: "Printed QR" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByLabel("Display link")).toHaveCount(0);
+  await expect(page.getByText("Staff scan a fixed QR you print")).toBeVisible();
 
   await page.getByRole("button", { name: "Display QR" }).click();
   await expect(page.getByLabel("Display link")).toHaveValue(/\/display\/s1#key-one$/);
+  await expect(page.getByRole("button", { name: "Display QR" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("A tablet in the store shows a QR")).toBeVisible();
 
   await page.getByRole("button", { name: "Use my current location" }).click();
   await expect(page.getByText("60.16990, 24.93840")).toBeVisible();

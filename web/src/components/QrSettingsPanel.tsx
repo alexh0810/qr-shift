@@ -84,7 +84,11 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
       <p className="text-xs font-medium text-text-muted">QR code</p>
       {settings ? (
         <>
-          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="QR mode">
+          <div
+            className="mt-3 inline-flex rounded-lg border border-surfacestroke bg-surface p-1"
+            role="group"
+            aria-label="QR mode"
+          >
             {(["printed", "display"] as const).map((mode) => (
               <button
                 key={mode}
@@ -92,12 +96,19 @@ export default function QrSettingsPanel({ storeId }: { storeId: string }) {
                 disabled={busy}
                 aria-pressed={settings.qr_mode === mode}
                 onClick={() => settings.qr_mode !== mode && void run(() => setQrMode(storeId, mode), "QR mode saved.")}
-                className={`${button} ${settings.qr_mode === mode ? "border-primary text-primary" : ""}`}
+                className={`min-h-[40px] rounded-md px-4 text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-70 ${
+                  settings.qr_mode === mode ? "bg-primary text-white" : "text-text-muted hover:text-foreground"
+                }`}
               >
                 {mode === "printed" ? "Printed QR" : "Display QR"}
               </button>
             ))}
           </div>
+          <p className="mt-2 text-sm font-medium text-text-muted">
+            {settings.qr_mode === "printed"
+              ? "Staff scan a fixed QR you print and put up in the store."
+              : "A tablet in the store shows a QR that changes every 30 seconds."}
+          </p>
 
           {displayLink ? (
             <div className="mt-3 text-sm font-medium text-text-muted">
