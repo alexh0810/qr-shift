@@ -5,7 +5,7 @@
 Before: sign in at `/admin` as the owner on a laptop; have a phone ready; open a demo store's display link on a second screen or tablet.
 
 1. **The problem (30 s).** Paper timesheets: late, illegible, easy to fake. QRShift: scan a QR, tap your name, done.
-2. **Admin console (1 min).** `/admin`: press **Create demo store**. In the stores list press **Manage roster** (it opens the store page): show the employees, the managers (**Add manager**) and the **QR code** panel (**Printed QR** / **Display QR**, store location, **Store timezone**). Managers edit the same roster from **Roster** in their sidebar (`/roster/<token>`).
+2. **Admin console (1 min).** `/admin`: press **Create demo store**. In the stores list press **Manage store** (it opens the store page): show the employees, the managers (**Add manager**) and the **QR code** panel (**Printed QR** / **Display QR**, store location, **Store timezone**). Managers edit the same roster from **Roster** in their sidebar (`/roster/<token>`).
 3. **Display mode clock-in (1.5 min).** Press **Display QR**, copy the **Display link** (**Copy link**) and open it on the second screen: the QR rotates every 30 s. Scan it with the phone, choose your name, confirm the clock-in. Show the dashboard update (its **Open Reports** button leads to Reports).
 4. **Stale QR (30 s).** Take a photo of the display QR, wait 61 s, scan the photo: the page shows "QR code expired" and "Scan the code on the store display again to clock in or out."
 5. **Printed mode (1 min).** Press **Printed QR**, scan the printed QR (**Download QR** in the registry) from outside the store radius (set it first with **Use my current location**) or with location denied: the clock-in works and is flagged.
@@ -21,7 +21,7 @@ Run on https://qr-shift-six.vercel.app with a demo store. Tick each; note the da
 | --- | --- | --- |
 | 1 | Sign in with email/password and with **Continue with Google** | Lands on `/admin`; **Sign out** works |
 | 2 | Create a store from `/admin`, optionally listing manager emails (**Create store and generate QR**) | Store listed; its timezone equals the browser's |
-| 3 | In **Manage roster**: add an employee (**Add employee**), rename one (edit the name, press **Save**) and **Archive** one | Archived employee hidden on scan, kept in Reports |
+| 3 | In **Manage store**: add an employee (**Add employee**), rename one (edit the name, press **Save**) and **Archive** one | Archived employee hidden on scan, kept in Reports |
 | 4 | **Add manager** by email; sign in as that manager at `/stores` | Manager signs in at `/stores` (**Sign in** on the home page) and sees their store with **Dashboard** and **Reports**; `/admin` lists only stores they own |
 | 5 | Printed mode: scan on a real phone, clock in and out | Status flips; dashboard shows IN then OUT |
 | 6 | Printed mode with location denied | Clock-in works; Reports flag shows "Location unavailable at clock time" |
