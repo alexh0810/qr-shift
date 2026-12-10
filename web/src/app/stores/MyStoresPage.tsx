@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LayoutGrid, LogOut } from "lucide-react";
+import { ChevronRight, LayoutGrid, LogOut } from "lucide-react";
 
 import AuthGuard from "@/components/AuthGuard";
 import { ManagerWorkspaceShell } from "@/components/manager/ManagerWorkspaceShell";
@@ -47,43 +47,42 @@ function MyStores({ me }: { me: MeDto }) {
         </>
       }
     >
-      <h1 className="font-display text-2xl font-bold">My stores</h1>
+      <h1 className="font-display text-2xl font-semibold sm:text-[1.75rem]">
+        My stores
+      </h1>
+      <p className="mt-1 text-sm text-text-muted">
+        Open a store to see its dashboard, reports and roster.
+      </p>
       {me.stores.length === 0 ? (
         <div className="mt-4 rounded-xl border border-surfacestroke bg-surface p-5">
           <p className="text-base font-bold">No stores yet</p>
           <p className="mt-1 text-sm text-text-muted">
-            Ask the store owner to add your email as a manager, or create a store in the Admin console.
+            Ask the store owner to add your email as a manager, or create a
+            store in the Admin console.
           </p>
           <Link href="/admin" className={`${primaryClass} mt-4`}>
             Admin console
           </Link>
         </div>
       ) : (
-        <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-4 divide-y divide-surfacestroke overflow-hidden rounded-xl border border-surfacestroke bg-surface lg:max-w-3xl">
           {me.stores.map((store) => (
-            <li key={store.id} className="min-w-0 rounded-xl border border-surfacestroke bg-surface p-5">
-              <div className="flex items-start justify-between gap-3">
-                <h2 className="min-w-0 break-words font-display text-lg font-bold">{store.name}</h2>
-                <span className="shrink-0 rounded-full border border-primary/15 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+            <li key={store.id}>
+              <Link
+                href={`/dashboard/${store.qr_token}`}
+                className="flex min-h-[60px] items-center gap-3 px-5 py-3 transition-colors hover:bg-background"
+              >
+                <span className="min-w-0 flex-1 break-words font-semibold">
+                  {store.name}
+                </span>
+                <span className="shrink-0 text-sm text-text-muted">
                   {store.role === "owner" ? "Owner" : "Manager"}
                 </span>
-              </div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                <Link href={`/dashboard/${store.qr_token}`} className={primaryClass}>
-                  Dashboard
-                </Link>
-                <Link href={`/reports/${store.qr_token}`} className={buttonClass}>
-                  Reports
-                </Link>
-                <Link href={`/roster/${store.qr_token}`} className={buttonClass}>
-                  Roster
-                </Link>
-                {store.role === "owner" ? (
-                  <Link href={`/admin/stores/${store.id}`} className={buttonClass}>
-                    Manage store
-                  </Link>
-                ) : null}
-              </div>
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-text-muted"
+                  aria-hidden="true"
+                />
+              </Link>
             </li>
           ))}
         </ul>
