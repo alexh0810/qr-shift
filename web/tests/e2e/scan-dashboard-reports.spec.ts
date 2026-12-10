@@ -27,12 +27,6 @@ const me = {
   stores: [{ id: store.id, name: store.name, qr_token: qrToken, role: "manager" }],
 };
 
-function todayAt(hour: number, minute: number) {
-  const value = new Date();
-  value.setHours(hour, minute, 0, 0);
-  return value.toISOString();
-}
-
 test("employee can clock in, manager can verify dashboard, and reports can export csv", async ({ page }) => {
   const timelogs: TimelogRecord[] = [];
 
@@ -95,7 +89,8 @@ test("employee can clock in, manager can verify dashboard, and reports can expor
         return;
       }
 
-      const timestamp = todayAt(9, 0);
+      // A fixed time of day lands in the future when CI runs early in UTC.
+      const timestamp = new Date(Date.now() - 60_000).toISOString();
       timelogs.push({
         id: `log-${timelogs.length + 1}`,
         employee_id: employee.id,
